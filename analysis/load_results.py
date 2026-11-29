@@ -153,6 +153,7 @@ def load(results_dir: str | Path = "results", include_pilot: bool = False,
             okr = reqs[reqs["ok"]]
             for name, g in okr.groupby("replica"):
                 row[f"ttft_p50_ms_{name}"] = _pct(g["ttft_ms"].dropna(), 50)
+                row[f"ttft_mean_ms_{name}"] = g["ttft_ms"].mean()
                 row[f"net_overhead_p50_ms_{name}"] = _pct(g["net_overhead_ms"].dropna(), 50)
         if not proxy.empty:
             for name, g in proxy.groupby("replica"):

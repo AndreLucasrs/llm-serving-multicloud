@@ -21,10 +21,10 @@ sob SLO e o custo por mil pedidos, servindo o Qwen2.5-3B-Instruct em GPUs NVIDIA
 | ID | Hipótese | Comparação primária |
 |---|---|---|
 | H-lote | Orçamento de 512 tokens por passo (estilo Sarathi-Serve) reduz o ITL P99 em relação a 4096 | C0 → C1 |
-| H-lat | Afastar a segunda réplica (mesmo par de provedores) aumenta o TTFT P50 em menos de X% | C2 → C3 |
+| H-lat | Afastar a segunda réplica (mesmo par de provedores) aumenta o TTFT médio em menos de 20% | C2 → C3 |
 | H-custo | Trocar o provedor da segunda réplica muda o custo por mil pedidos na capacidade sob SLO | C1b → C2 |
 
-X é fixado por uma regra pré-registrada antes do piloto. Comparações pareadas por
+X = 20%, fixado antes do piloto (`docs/PREREGISTRO.md`). Comparações pareadas por
 repetição (mesma semente), IC t da razão B/A em escala log, correção de Holm nas três
 primárias; o resto é exploratório.
 

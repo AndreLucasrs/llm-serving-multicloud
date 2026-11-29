@@ -32,7 +32,7 @@ except ImportError:  # rodando como script dentro de analysis/
     import cost  # type: ignore
     import load_results  # type: ignore
 
-METRICS = ["ttft_p50_ms", "ttft_p99_ms", "itl_p50_ms", "itl_p99_ms", "tpot_p99_ms", "e2el_p50_ms",
+METRICS = ["ttft_mean_ms", "ttft_p50_ms", "ttft_p99_ms", "itl_p50_ms", "itl_p99_ms", "tpot_p99_ms", "e2el_p50_ms",
            "e2el_p99_ms", "req_per_s", "tok_per_s", "goodput_req_per_s", "slo_attainment", "failure_rate",
            "server_queue_p50_ms", "net_overhead_p50_ms", "util_mean", "mem_max_mib", "usd_per_1k_req", "usd_per_1k_slo_req"]
 
@@ -45,7 +45,7 @@ COMPARISONS = [
     ("C1", "C1b", "1 ou 2 réplicas (locais)", "Configuração", ["ttft_p99_ms", "req_per_s", "usd_per_1k_req"]),
     ("C1b", "C2", "Provedor da 2ª réplica (perto)", "Configuração", ["ttft_p50_ms", "ttft_p99_ms", "usd_per_1k_req"]),
     ("C2", "C3", "Distância da 2ª réplica (mesmo par de provedores)", "Escalonamento",
-     ["ttft_p50_ms", "ttft_p99_ms", "net_overhead_p50_ms"]),
+     ["ttft_mean_ms", "ttft_p50_ms", "ttft_p99_ms", "net_overhead_p50_ms"]),
     ("C1b", "C4", "Spot posicionada pelo SkyServe", "Config. + escalonamento",
      ["ttft_p99_ms", "failure_rate", "usd_per_1k_req"]),
     ("C5a", "C5b", "GPU nacional x réplica nos EUA", "Escalonamento + config.", ["ttft_p50_ms", "usd_per_1k_req"]),
@@ -80,7 +80,9 @@ def t_ci(values, alpha: float = 0.05) -> tuple[float, float]:
 # da razão B/A < 1 + X) ou "diferenca" (IC da razão B/A exclui 1). Comparação pareada por
 # repetição: a rep k de todos os cenários usa a mesma semente (run_scenario.sh).
 PRIMARY = [
-    ("H-lat", "C2", "C3", "ttft_p50_ms", "mid", "nao_inferioridade"),
+    # TTFT MÉDIO, não P50: com round-robin entre réplica perto e longe a distribuição é bimodal e a
+    # mediana cai na fronteira entre os modos (revisor de método). X = 20%, fixado antes do piloto.
+    ("H-lat", "C2", "C3", "ttft_mean_ms", "mid", "nao_inferioridade"),
     ("H-lote", "C0", "C1", "itl_p99_ms", "mid", "diferenca"),
     # custo por mil pedidos operando na capacidade sob SLO da mesma repetição (bisseção)
     ("H-custo", "C1b", "C2", "usd_per_1k_at_capacity", "capacity", "diferenca"),
@@ -287,7 +289,7 @@ def hypothesis(runs: pd.DataFrame, x_pct: float, cap: pd.DataFrame | None = None
     Desenho de 29/11/2026 (AWS só em us-east-2). As metades usam pares diferentes:
       * latência (H-lat): mesmo par de provedores, só a distância muda -> C2->C3 (primária);
         C1b->C3 (distância + provedor) e C5a->C5b ficam como exploratórias.
-        Critério: aumento do TTFT P50 < X%.
+        Critério: aumento do TTFT médio < X% (X = 20%, pré-registrado).
       * custo (H-custo): mesma topologia (2 réplicas perto), provedor da 2ª réplica diferente
         -> C1b->C2 (primária); C5a->C5b exploratória. Critério: custo por mil pedidos na
         capacidade sob SLO menor em B.
@@ -305,10 +307,10 @@ def hypothesis(runs: pd.DataFrame, x_pct: float, cap: pd.DataFrame | None = None
             for level in sorted(set(ga["level"]) & set(gb["level"])):
                 la, lb = ga[ga["level"] == level], gb[gb["level"] == level]
                 row = {"part": part, "A": a, "B": b, "level": level,
-                       "ttft_p50_A": la["ttft_p50_ms"].mean(), "ttft_p50_B": lb["ttft_p50_ms"].mean(),
+                       "ttft_mean_A": la["ttft_mean_ms"].mean(), "ttft_mean_B": lb["ttft_mean_ms"].mean(),
                        "usd_per_1k_A": la["usd_per_1k_req"].mean(), "usd_per_1k_B": lb["usd_per_1k_req"].mean(),
                        "usd_cap_A": cap_cost.get(a, np.nan), "usd_cap_B": cap_cost.get(b, np.nan)}
-                row["ttft_increase_pct"] = (row["ttft_p50_B"] - row["ttft_p50_A"]) / row["ttft_p50_A"] * 100
+                row["ttft_increase_pct"] = (row["ttft_mean_B"] - row["ttft_mean_A"]) / row["ttft_mean_A"] * 100
                 if part == "H-lat":
                     row["X_pct"] = x_pct
                     row["supports"] = bool(row["ttft_increase_pct"] < x_pct)
