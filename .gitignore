@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# dataset grande (baixado por bench/get_dataset.sh)
+data/*.json
+!data/.gitkeep
+# segredos: nunca versionar
+.env
+*.pem
+secrets/
+infra/magalu/user-data.rendered.yaml
+# logs temporários do ensaio local
+.dryrun/
+.venv-sky/
+.localtest/
+results/creditos.csv
