@@ -1,0 +1,57 @@
+# C4: 1 réplica sob demanda + 1 spot, posicionadas pelo SkyServe (balanceador = round-robin).
+#   sky serve up -n c4 infra/service-c4.yaml --secret VLLM_API_KEY -y
+#   sky serve status c4 --endpoint          # URL do balanceador -> run_scenario.sh C4 <url>
+#   sky serve logs c4 --controller          # eventos de preempção/realocação (salvar em results/C4/)
+#   sky serve down c4 -y
+# O controlador do SkyServe é uma VM extra (entra no custo; ver analysis/prices.csv).
+service:
+  readiness_probe:
+    path: /health            # o /health do vLLM não exige a API key
+    initial_delay_seconds: 300
+  replica_policy:
+    min_replicas: 2
+    max_replicas: 2
+    base_ondemand_fallback_replicas: 1   # 1 das 2 sempre sob demanda; a outra é spot
+    spot_placer: dynamic_fallback         # muda a spot de lugar após preempção
+  load_balancing_policy: round_robin
+  ports: 8000
+
+resources:
+  accelerators: L4:1
+  use_spot: true
+  disk_size: 100
+  ports: 8000
+  any_of:   # onde a spot pode cair (registrar onde caiu em cada execução)
+    - infra: aws/us-east-2      # única região AWS permitida na conta
+    - infra: gcp/us-east4       # spot no GCP exige cota PREEMPTIBLE_NVIDIA_L4_GPUS
+    - infra: gcp/us-west1
+
+workdir: .
+
+envs:
+  MODEL: Qwen/Qwen2.5-3B-Instruct
+  VLLM_VERSION: "0.33.0"
+  MAX_NUM_BATCHED_TOKENS: 512
+  MAX_MODEL_LEN: 4096
+  MAX_NUM_SEQS: 64
+  SEED: 42
+
+secrets:
+  VLLM_API_KEY: null
+
+setup: |
+  set -e
+  command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
+  export PATH="$HOME/.local/bin:$PATH"
+  [ -d ~/vllm-venv ] || uv venv ~/vllm-venv --python 3.12
+  uv pip install --python ~/vllm-venv/bin/python "vllm==${VLLM_VERSION}"
+  ~/vllm-venv/bin/python -c "from huggingface_hub import snapshot_download as d; d('${MODEL}')"
+
+run: |
+  source ~/vllm-venv/bin/activate
+  { date -u; hostname; nvidia-smi; vllm --version; } > ~/versions.txt 2>&1
+  pkill -f gpu_monitor.sh || true
+  nohup bash ~/sky_workdir/bench/gpu_monitor.sh ~/gpu.csv > /dev/null 2>&1 &
+  vllm serve "$MODEL" --host 0.0.0.0 --port 8000 --api-key "$VLLM_API_KEY" \
+    --max-model-len "$MAX_MODEL_LEN" --max-num-batched-tokens "$MAX_NUM_BATCHED_TOKENS" \
+    --max-num-seqs "$MAX_NUM_SEQS" --seed "$SEED" --disable-log-requests --enable-per-request-metrics --disable-prefix-caching

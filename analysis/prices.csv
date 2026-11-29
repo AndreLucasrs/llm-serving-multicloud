@@ -1,0 +1,9 @@
+resource_id,provider,region,instance,gpu,pricing,price,currency,fx_to_usd,source,checked_on
+aws-g6xl-use2-od,aws,us-east-2,g6.xlarge,L4,on-demand,0.8048,USD,1,"AWS EC2 On-Demand pricing (CONFIRMAR para us-east-2 na véspera)",
+aws-g6xl-spot,aws,us-east-2,g6.xlarge,L4,spot,0.35,USD,1,"PLACEHOLDER: usar o preço spot registrado no C4 (sky serve status / histórico de spot)",
+gcp-g2s4-use4-od,gcp,us-east4,g2-standard-4,L4,on-demand,0.7068,USD,1,"GCP Compute pricing g2-standard-4 (CONFIRMAR para us-east4; valor copiado de us-west1)",
+gcp-g2s4-usw1-od,gcp,us-west1,g2-standard-4,L4,on-demand,0.7068,USD,1,"GCP Compute pricing g2-standard-4 (CONFIRMAR para us-west1)",
+magalu-gpu-brse1,magalu,br-se1,(confirmar),L40,on-demand,8.96,BRL,0.19,"Dossiê do projeto: L40 R$ 8,96/h (CONFIRMAR preço e câmbio do dia; registrar a data)",
+aws-client-use2,aws,us-east-2,m6i.large,-,on-demand,0.096,USD,1,"VM do cliente (CONFIRMAR para us-east-2)",
+gcp-client-sae1,gcp,southamerica-east1,e2-standard-2,-,on-demand,0.10,USD,1,"PLACEHOLDER: VM do cliente do C5 em São Paulo (CONFIRMAR)",
+aws-skyserve-ctrl,aws,us-east-2,m6i.xlarge,-,on-demand,0.192,USD,1,"controlador do SkyServe (CONFIRMAR o tipo em sky status)",

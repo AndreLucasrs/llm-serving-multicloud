@@ -1,0 +1,59 @@
+#cloud-config
+# Réplica vLLM na Magalu Cloud (C5b). Mesmo modelo, mesma versão do vLLM e mesmos
+# parâmetros das réplicas SkyPilot. Variáveis ${...} são preenchidas por create_vm.sh;
+# o arquivo renderizado (com a API key) NÃO é versionado.
+package_update: true
+packages: [curl, git, jq, ubuntu-drivers-common]
+
+write_files:
+  - path: /etc/systemd/system/vllm.service
+    permissions: "0644"
+    content: |
+      [Unit]
+      Description=vLLM (tema7)
+      After=network-online.target
+      [Service]
+      User=ubuntu
+      Environment=HOME=/home/ubuntu
+      ExecStart=/home/ubuntu/vllm-venv/bin/vllm serve ${MODEL} --host 0.0.0.0 --port 8000 \
+        --api-key ${VLLM_API_KEY} --max-model-len ${MAX_MODEL_LEN} \
+        --max-num-batched-tokens ${MAX_NUM_BATCHED_TOKENS} --max-num-seqs ${MAX_NUM_SEQS} \
+        --seed 42 --disable-log-requests --enable-per-request-metrics --disable-prefix-caching
+      Restart=on-failure
+      [Install]
+      WantedBy=multi-user.target
+  - path: /etc/systemd/system/gpu-monitor.service
+    permissions: "0644"
+    content: |
+      [Unit]
+      Description=gpu monitor (tema7)
+      [Service]
+      User=ubuntu
+      ExecStart=/bin/bash /home/ubuntu/tema7/bench/gpu_monitor.sh /home/ubuntu/gpu.csv
+      [Install]
+      WantedBy=multi-user.target
+  - path: /home/ubuntu/setup-vllm.sh
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      set -euxo pipefail
+      # Se a imagem não trouxer o driver NVIDIA, instala e reinicia. O runcmd não roda de novo
+      # depois do reboot: entrar por SSH e rodar outra vez  ->  ~/setup-vllm.sh
+      if ! command -v nvidia-smi >/dev/null || ! nvidia-smi >/dev/null 2>&1; then
+        sudo ubuntu-drivers install --gpgpu || sudo ubuntu-drivers autoinstall
+        sudo reboot; exit 0
+      fi
+      export HOME=/home/ubuntu
+      curl -LsSf https://astral.sh/uv/install.sh | sh
+      export PATH="$HOME/.local/bin:$PATH"
+      [ -d ~/vllm-venv ] || uv venv ~/vllm-venv --python 3.12
+      uv pip install --python ~/vllm-venv/bin/python "vllm==${VLLM_VERSION}"
+      ~/vllm-venv/bin/python -c "from huggingface_hub import snapshot_download as d; d('${MODEL}')"
+      [ -d ~/tema7 ] || git clone ${REPO_URL} ~/tema7
+      { date -u; hostname; nvidia-smi; ~/vllm-venv/bin/vllm --version; } > ~/versions.txt 2>&1
+      sudo systemctl daemon-reload
+      sudo systemctl enable --now gpu-monitor vllm
+
+runcmd:
+  - [chown, -R, "ubuntu:ubuntu", /home/ubuntu]
+  - [sudo, -u, ubuntu, /home/ubuntu/setup-vllm.sh]
