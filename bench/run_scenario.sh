@@ -21,6 +21,18 @@
 #   PYTHON=python3
 #   VLLM_BENCH="vllm bench serve"   comando do cliente vllm (local: "scripts/local_vllm.sh bench")
 #   OPENAI_API_KEY       repassado ao cliente (vllm serve --api-key)
+#
+# MODE=grid (padrão): os níveis de LEVELS. MODE=bisect: capacidade sob SLO por bisseção, em cada
+# repetição (mesma semente SEED+k da grade, pareada entre cenários). Sondas viram níveis cap01, cap02…
+# e o resultado vai para <cenario>/capacity_bisect.csv. Critério: analysis/probe_check.py.
+#   BIS_LO=  taxa que cumpre o SLO (do piloto)     BIS_HI=  taxa que não cumpre (do piloto)
+#   BIS_TOL=0.05  pára quando HI/LO <= 1+TOL        BIS_MAX=8  máximo de sondas por repetição
+#   BIS_PROMPTS=300  mínimo de pedidos por sonda    BIS_SECONDS=90  duração mínima da chegada por
+#     sonda: n = max(BIS_PROMPTS, taxa x BIS_SECONDS), para a fila ter tempo de crescer se a taxa
+#     passar da capacidade          BIS_CHECK_ENDS=1  na rep1, confirma LO e HI
+#   BIS_CONFIRM_FAIL=1  sonda que falha é repetida (mesma taxa e semente); só conta como falha se
+#     falhar de novo. O ITL P99 tem picos isolados que, sem isso, derrubam a bisseção (ensaio local).
+#     (se HI cumprir, dobra HI até 2 vezes; se LO falhar, divide LO por 2 até 2 vezes)
 set -euo pipefail
 
 SCENARIO="${1:?uso: run_scenario.sh <cenario> <base_url>}"
@@ -110,6 +122,68 @@ JSON
   log "$level rate=$rate $rep -> $status ($(tail -n 1 "$dir/client.log" 2>/dev/null | cut -c1-120))"
   sleep "$COOLDOWN"
 }
+
+fmul() { awk -v a="$1" -v b="$2" 'BEGIN{printf "%.4g", a*b}'; }
+probe() {  # probe <nome> <rate> <rep> <seed> -> 0 cumpre, 1 não cumpre (sonda inválida conta como não)
+  local name="$1" rate="$2" rep="$3" seed="$4" r n rc
+  n=$(awk -v r="$rate" -v s="$BIS_SECONDS" -v m="$BIS_PROMPTS" 'BEGIN{x=int(r*s+0.999); print (x>m?x:m)}')
+  run_one "$name" "$rate" "$rep" "$n" "$seed"
+  r=$("$PYTHON" "$ROOT/analysis/probe_check.py" "$SCEN_DIR/$name/$rep") && rc=0 || rc=$?
+  log "  sonda $name rate=$rate -> $r"
+  echo "$r" > "$SCEN_DIR/$name/$rep/probe.json"
+  if [[ $rc != 0 && "$BIS_CONFIRM_FAIL" == 1 ]]; then
+    run_one "${name}b" "$rate" "$rep" "$n" "$seed"
+    r=$("$PYTHON" "$ROOT/analysis/probe_check.py" "$SCEN_DIR/${name}b/$rep") && rc=0 || rc=$?
+    log "  confirmação ${name}b rate=$rate -> $r"
+    echo "$r" > "$SCEN_DIR/${name}b/$rep/probe.json"
+    # a sonda original passa a valer o resultado da confirmação (a falha isolada fica registrada)
+    "$PYTHON" -c "import json,sys;p=sys.argv[1];d=json.load(open(p));d['confirmed_fail']=(sys.argv[2]!='0');json.dump(d,open(p,'w'))" "$SCEN_DIR/$name/$rep/probe.json" "$rc"
+  fi
+  return $(( rc == 0 ? 0 : 1 ))
+}
+
+if [[ "${MODE:-grid}" == "bisect" ]]; then
+  BIS_LO="${BIS_LO:?MODE=bisect precisa de BIS_LO (taxa que cumpre o SLO)}"
+  BIS_HI="${BIS_HI:?MODE=bisect precisa de BIS_HI (taxa que não cumpre)}"
+  BIS_TOL="${BIS_TOL:-0.05}"; BIS_MAX="${BIS_MAX:-8}"; BIS_PROMPTS="${BIS_PROMPTS:-300}"; BIS_SECONDS="${BIS_SECONDS:-90}"; BIS_CONFIRM_FAIL="${BIS_CONFIRM_FAIL:-1}"
+  BIS_CHECK_ENDS="${BIS_CHECK_ENDS:-1}"
+  [[ -n "${SLO_TPOT_MS:-}" ]] || { log "MODE=bisect precisa de SLO_TPOT_MS"; exit 1; }
+  CSV="$SCEN_DIR/capacity_bisect.csv"
+  [[ -f "$CSV" ]] || echo "scenario,rep,capacity_rps,lo,hi,probes,censored,monotonic,tol,bis_prompts" > "$CSV"
+  log "bisseção: LO=$BIS_LO HI=$BIS_HI TOL=$BIS_TOL MAX=$BIS_MAX prompts/sonda=$BIS_PROMPTS"
+  run_one "_warmup" "$BIS_LO" "warmup" "$WARMUP_PROMPTS" "$((SEED + 1000))"
+  for k in $(seq 1 "$REPS"); do
+    rep="rep$k"; seed=$((SEED + k)); lo="$BIS_LO"; hi="$BIS_HI"; n=0; censored=""; min_fail=""
+    if [[ "$k" == 1 && "$BIS_CHECK_ENDS" == 1 ]]; then
+      for t in 1 2 3; do  # HI precisa falhar
+        n=$((n + 1)); if probe "$(printf 'cap%02d' $n)" "$hi" "$rep" "$seed"; then
+          lo="$hi"; hi=$(fmul "$hi" 2); [[ $t == 3 ]] && censored="acima"; else min_fail="$hi"; break; fi
+      done
+      if [[ -z "$censored" ]]; then
+        for t in 1 2 3; do  # LO precisa cumprir
+          n=$((n + 1)); if probe "$(printf 'cap%02d' $n)" "$lo" "$rep" "$seed"; then break
+          else min_fail="$lo"; hi="$lo"; lo=$(fmul "$lo" 0.5); [[ $t == 3 ]] && censored="abaixo"; fi
+        done
+      fi
+      BIS_LO="$lo"; BIS_HI="$hi"   # as próximas repetições partem dos limites confirmados na rep1
+    fi
+    while [[ -z "$censored" && $n -lt $BIS_MAX ]] && awk -v l="$lo" -v h="$hi" -v t="$BIS_TOL" 'BEGIN{exit !(h/l > 1+t)}'; do
+      mid=$(awk -v l="$lo" -v h="$hi" 'BEGIN{printf "%.4g", sqrt(l*h)}')   # meio geométrico
+      n=$((n + 1))
+      if probe "$(printf 'cap%02d' $n)" "$mid" "$rep" "$seed"; then lo="$mid"; else hi="$mid"; min_fail="$mid"; fi
+    done
+    # critério não monótono: alguma sonda falhou abaixo da capacidade final (ruído do ITL P99)
+    mono=sim
+    for f in "$SCEN_DIR"/cap*/"$rep"/probe.json; do
+      [[ -f "$f" ]] || continue
+      "$PYTHON" -c "import json,sys;d=json.load(open(sys.argv[1]));sys.exit(0 if (not d.get('meets') and d.get('confirmed_fail', True) and d.get('rate') is not None and float(d['rate'])<float(sys.argv[2])) else 1)" "$f" "$lo" && mono=nao
+    done
+    echo "$SCENARIO,$rep,$lo,$lo,$hi,$n,${censored:-nao},$mono,$BIS_TOL,$BIS_PROMPTS" >> "$CSV"
+    log "$rep: capacidade = $lo req/s (entre $lo e $hi; $n sondas${censored:+; censurada $censored}; monótono=$mono)"
+  done
+  log "fim. capacidade por repetição em $CSV"
+  exit 0
+fi
 
 log "níveis: $LEVELS | reps=$REPS | prompts=$NUM_PROMPTS | cliente=$CLIENT | url=$BASE_URL"
 for rep in warmup $(seq -f "rep%g" 1 "$REPS"); do

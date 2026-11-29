@@ -101,6 +101,24 @@ Em todos: `sky exec client-… --secret OPENAI_API_KEY="$VLLM_API_KEY" "source ~
 Nos cenários com 2 réplicas, acrescentar um nível acima da capacidade de 1 réplica (o
 `pilot.py` sugere `over=…`), rodando-o também no C1.
 
+### Capacidade sob SLO por bisseção (C0, C1, C1b, C2, C3)
+
+Depois da grade, no mesmo cenário e com a mesma réplica no ar:
+
+```bash
+MODE=bisect BIS_LO=<taxa que cumpre> BIS_HI=<taxa que não cumpre> bench/run_scenario.sh C1 http://$EP
+```
+
+`BIS_LO`/`BIS_HI` saem do piloto (para 2 réplicas, `BIS_HI` ≈ 2,5× a capacidade de 1). Cada
+repetição k usa a semente SEED+k e busca a maior taxa que cumpre o critério do Sarathi-Serve
+(ITL P99 ≤ SLO, atraso mediano de fila ≤ 2 s no último quarto dos pedidos, falhas ≤ 1%) até
+HI/LO ≤ 1,05. Toda sonda que falha é repetida e só conta se falhar de novo. Resultado em
+`results/<cenário>/capacity_bisect.csv`, com as colunas `censored` e `monotonic`; a análise usa
+a bisseção no lugar da grade e calcula o custo por mil pedidos na capacidade de cada repetição.
+
+Estimativa (não medida): sonda de ~90 s de chegada + esvaziamento + 15 s de pausa ≈ 2 min;
+5 a 8 sondas por repetição; ~1 h por cenário com 5 repetições.
+
 Ao fim de cada dia: `infra/SHUTDOWN.md` e `scripts/creditos.sh depois-<sessao>`.
 
 ## 5. Análise

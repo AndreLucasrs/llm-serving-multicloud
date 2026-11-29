@@ -65,3 +65,31 @@ def test_paired_ratio_and_noninferiority():
     assert bool(prim.iloc[0]["sustenta"]) is True
     prim = stats.primary_tests(df, x_pct=3, primary=[("H-lat", "C1", "C2", "ttft_p50_ms", "mid", "nao_inferioridade")])
     assert bool(prim.iloc[0]["sustenta"]) is False
+
+
+def test_bisect_capacity_overrides_grid_and_feeds_paired_cost(tmp_path):
+    # grade diz 2 req/s; bisseção diz ~2,9 e 3,1: a bisseção prevalece no cenário em que existe
+    rows = []
+    for sc, cph in (("C1b", 1.6), ("C2", 1.5)):
+        for k in (1, 2):
+            rows.append({"scenario": sc, "level": "mid", "rep": f"rep{k}", "rate": 2.0, "itl_p99_ms": 50,
+                         "ttft_p50_ms": 300, "server_queue_p50_ms": 10, "slo_tpot_ms": 100,
+                         "usd_per_hour_serving": cph})
+    runs = pd.DataFrame(rows)
+    for sc, caps in (("C1b", (2.9, 3.1)), ("C2", (3.0, 3.2))):
+        d = tmp_path / sc
+        d.mkdir()
+        (d / "capacity_bisect.csv").write_text(
+            "scenario,rep,capacity_rps,lo,hi,probes,censored,monotonic,tol,bis_prompts\n"
+            + "".join(f"{sc},rep{k},{c},{c},{c*1.05},5,nao,sim,0.05,300\n" for k, c in enumerate(caps, 1)))
+    bis = stats.load_bisect(tmp_path)
+    cap, per_rep = stats.capacity(runs, bisect=bis, return_per_rep=True)
+    c = cap.set_index("scenario")
+    assert c.loc["C1b", "method"] == "bissecao" and abs(c.loc["C1b", "mean"] - 3.0) < 1e-9
+    cr = stats.capacity_runs(per_rep, runs)
+    assert set(cr["level"]) == {"capacity"}
+    exp = 1.6 / (2.9 * 3600) * 1000
+    assert abs(cr[(cr.scenario == "C1b") & (cr.rep == "rep1")]["usd_per_1k_at_capacity"].iloc[0] - exp) < 1e-12
+    prim = stats.primary_tests(pd.concat([runs, cr], ignore_index=True), x_pct=20,
+                               primary=[("H-custo", "C1b", "C2", "usd_per_1k_at_capacity", "capacity", "diferenca")])
+    assert prim.iloc[0]["n_pares"] == 2

@@ -57,8 +57,8 @@ def _order(scenarios) -> list[str]:
     return [s for s in COLORS if s in set(scenarios)]
 
 
-def fig_capacity(runs: pd.DataFrame, out: Path) -> None:
-    cap = stats.capacity(runs).set_index("scenario")
+def fig_capacity(runs: pd.DataFrame, out: Path, bisect: pd.DataFrame | None = None) -> None:
+    cap = stats.capacity(runs, bisect=bisect).set_index("scenario")
     order = _order(cap.index)
     fig, ax = plt.subplots(figsize=(COL_W, 2.2))
     x = np.arange(len(order))
@@ -158,7 +158,9 @@ def main() -> None:
         raise SystemExit(f"nenhuma execução em {a.results}")
     runs = cost.add_cost(runs)
     out = Path(a.out)
-    fig_capacity(runs, out)
+    fig_capacity(runs, out, stats.load_bisect(a.results))
+    runs = runs[~runs["level"].str.startswith("cap")]          # sondas da bisseção só entram na capacidade
+    reqs = reqs[~reqs["level"].str.startswith("cap")]
     fig_ttft_cdf(reqs, a.level, out)
     fig_cost_vs_p99(runs, a.level, out)
     fig_gpu_timeline(Path(a.results), runs, out, a.gpu_scenario, a.level)

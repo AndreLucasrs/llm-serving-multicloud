@@ -82,7 +82,8 @@ def t_ci(values, alpha: float = 0.05) -> tuple[float, float]:
 PRIMARY = [
     ("H-lat", "C2", "C3", "ttft_p50_ms", "mid", "nao_inferioridade"),
     ("H-lote", "C0", "C1", "itl_p99_ms", "mid", "diferenca"),
-    ("H-custo", "C1b", "C2", "usd_per_1k_req", "mid", "diferenca"),
+    # custo por mil pedidos operando na capacidade sob SLO da mesma repetição (bisseção)
+    ("H-custo", "C1b", "C2", "usd_per_1k_at_capacity", "capacity", "diferenca"),
 ]
 
 
@@ -170,12 +171,37 @@ def run_meets_sarathi(runs: pd.DataFrame, slo_tbt_ms, max_ttft_p50_ms: float = 2
     return (runs["itl_p99_ms"] <= slo_tbt_ms) & (delay <= max_ttft_p50_ms)
 
 
+def load_bisect(results_dir: str | Path) -> pd.DataFrame:
+    """Capacidade por repetição medida por bisseção (bench/run_scenario.sh MODE=bisect)."""
+    files = sorted(Path(results_dir).glob("*/capacity_bisect.csv"))
+    if not files:
+        return pd.DataFrame(columns=["scenario", "rep", "capacity_req_s", "censored", "monotonic"])
+    b = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
+    b = b.drop_duplicates(["scenario", "rep"], keep="last")  # rodada refeita substitui a anterior
+    if "monotonic" not in b:
+        b["monotonic"] = "sim"
+    return b.rename(columns={"capacity_rps": "capacity_req_s"})[["scenario", "rep", "capacity_req_s", "censored", "monotonic"]]
+
+
+def capacity_runs(per_rep: pd.DataFrame, runs: pd.DataFrame) -> pd.DataFrame:
+    """Linhas no formato de `runs` (nível "capacity") para as comparações pareadas por repetição."""
+    cph = runs.groupby("scenario")["usd_per_hour_serving"].first() if "usd_per_hour_serving" in runs else pd.Series(dtype=float)
+    c = per_rep.copy()
+    c["level"] = "capacity"
+    c["usd_per_1k_at_capacity"] = [cph.get(sc, np.nan) / (v * 3600) * 1000 if v > 0 else np.nan
+                                   for sc, v in zip(c["scenario"], c["capacity_req_s"])]
+    return c
+
+
 def capacity(runs: pd.DataFrame, target: float = SLO_ATTAINMENT_TARGET, mode: str = "sarathi",
-             slo_tbt_ms: float | None = None) -> pd.DataFrame:
+             slo_tbt_ms: float | None = None, bisect: pd.DataFrame | None = None,
+             return_per_rep: bool = False):
     """Capacidade sob SLO por repetição (maior taxa testada que cumpre o SLO) e o resumo por cenário.
 
     mode="sarathi" (principal): critério por execução do Sarathi-Serve, com SLO_TBT = SLO_TPOT_MS.
     mode="attainment": >= `target` dos pedidos com TTFT <= SLO_TTFT e TPOT <= SLO_TPOT.
+    bisect: capacidade por repetição da bisseção; substitui a estimativa da grade nos cenários
+    em que existe (método principal; a grade fica como conferência).
     """
     runs = runs.copy()
     if mode == "sarathi":
@@ -188,19 +214,27 @@ def capacity(runs: pd.DataFrame, target: float = SLO_ATTAINMENT_TARGET, mode: st
     for (scen, rep), g in runs.groupby(["scenario", "rep"]):
         ok = g[g["_meets"]]
         per_rep.append({"scenario": scen, "rep": rep, "capacity_req_s": ok["rate"].max() if not ok.empty else 0.0})
-    per_rep = pd.DataFrame(per_rep)
+    per_rep = pd.DataFrame(per_rep, columns=["scenario", "rep", "capacity_req_s"])
+    per_rep["method"] = "grade"
+    if mode == "sarathi" and bisect is not None and not bisect.empty:
+        per_rep = per_rep[~per_rep["scenario"].isin(set(bisect["scenario"]))]
+        per_rep = pd.concat([per_rep, bisect.assign(method="bissecao")], ignore_index=True)
     rows = []
     for scen, g in per_rep.groupby("scenario"):
-        lo, hi = bootstrap_ci(g["capacity_req_s"])
-        row = {"scenario": scen, "n": len(g), "mean": g["capacity_req_s"].mean(),
-               "std": g["capacity_req_s"].std(ddof=1) if len(g) > 1 else 0.0, "ci_low": lo, "ci_high": hi}
+        lo, hi = t_ci(g["capacity_req_s"])
+        blo, bhi = bootstrap_ci(g["capacity_req_s"])
+        row = {"scenario": scen, "method": g["method"].iloc[0], "n": len(g), "mean": g["capacity_req_s"].mean(),
+               "std": g["capacity_req_s"].std(ddof=1) if len(g) > 1 else 0.0, "ci_low": lo, "ci_high": hi,
+               "boot_low": blo, "boot_high": bhi,
+               "censored": int((g.get("censored", pd.Series(dtype=str)).fillna("nao") != "nao").sum()),
+               "non_monotonic": int((g.get("monotonic", pd.Series(dtype=str)).fillna("sim") == "nao").sum())}
         # custo por mil pedidos operando NA capacidade: compara configurações com nº de
         # réplicas diferente de forma justa (à mesma taxa oferecida, 2 réplicas sempre custam o dobro)
         cph = runs[runs["scenario"] == scen].get("usd_per_hour_serving")
         if cph is not None and row["mean"] > 0:
             row["usd_per_1k_at_capacity"] = cph.iloc[0] / (row["mean"] * 3600) * 1000
         rows.append(row)
-    return pd.DataFrame(rows)
+    return (pd.DataFrame(rows), per_rep) if return_per_rep else pd.DataFrame(rows)
 
 
 def compare(runs: pd.DataFrame) -> pd.DataFrame:
@@ -247,7 +281,7 @@ def local_vs_remote(runs: pd.DataFrame, local: str = "local", remote: str = "rem
     return pd.DataFrame(rows)
 
 
-def hypothesis(runs: pd.DataFrame, x_pct: float) -> pd.DataFrame:
+def hypothesis(runs: pd.DataFrame, x_pct: float, cap: pd.DataFrame | None = None) -> pd.DataFrame:
     """H: servir de outra região/provedor aumenta o TTFT em < X% e reduz o custo por mil pedidos.
 
     Desenho de 29/11/2026 (AWS só em us-east-2). As metades usam pares diferentes:
@@ -259,7 +293,7 @@ def hypothesis(runs: pd.DataFrame, x_pct: float) -> pd.DataFrame:
         capacidade sob SLO menor em B.
     Também sai o custo à mesma taxa oferecida (usd_per_1k_A/B), para referência.
     """
-    cap = capacity(runs).set_index("scenario")
+    cap = (capacity(runs) if cap is None else cap).set_index("scenario")
     cap_cost = cap["usd_per_1k_at_capacity"] if "usd_per_1k_at_capacity" in cap else pd.Series(dtype=float)
     rows = []
     for part, pairs in (("H-lat", [("C2", "C3"), ("C1b", "C3"), ("C5a", "C5b")]),
@@ -315,22 +349,27 @@ def main() -> None:
     if runs.empty:
         raise SystemExit(f"nenhuma execução em {a.results}")
     runs = cost.add_cost(runs)
+    bis = load_bisect(a.results)
+    probes = runs[runs["level"].str.startswith("cap")]   # sondas da bisseção: só entram na capacidade
+    runs = runs[~runs["level"].str.startswith("cap")]
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
 
     runs.to_csv(out / "runs.csv", index=False)
     summary = summarize(runs)
     summary.to_csv(out / "summary.csv", index=False)
-    cap = capacity(runs, mode="sarathi")
+    cap, cap_rep = capacity(pd.concat([runs, probes]), mode="sarathi", bisect=bis, return_per_rep=True)
     cap.to_csv(out / "capacity.csv", index=False)
+    cap_rep.to_csv(out / "capacity_per_rep.csv", index=False)
     capacity(runs, mode="attainment").to_csv(out / "capacity_attainment.csv", index=False)
     comp = compare(runs)
     comp.to_csv(out / "comparisons.csv", index=False)
     lvr = local_vs_remote(runs)
     lvr.to_csv(out / "local_vs_remote.csv", index=False)
-    hyp = hypothesis(runs, float(env.get("HYP_X_PCT", 20)))
+    hyp = hypothesis(runs, float(env.get("HYP_X_PCT", 20)), cap=cap)
     hyp.to_csv(out / "hypothesis.csv", index=False)
-    prim = primary_tests(runs, float(env.get("HYP_X_PCT", 20)))
+    prim = primary_tests(pd.concat([runs, capacity_runs(cap_rep, runs)], ignore_index=True),
+                         float(env.get("HYP_X_PCT", 20)))
     prim.to_csv(out / "primary_tests.csv", index=False)
 
     pd.set_option("display.width", 200)
