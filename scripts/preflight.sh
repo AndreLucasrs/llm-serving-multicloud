@@ -50,7 +50,7 @@ if PROJ=$(gcloud config get-value project 2>/dev/null) && [[ -n "$PROJ" ]]; then
     [[ -n "$l4" ]] && awk "BEGIN{exit !(${l4:-0} >= 1)}" && ok "cota NVIDIA_L4_GPUS em $r = $l4" || bad "cota NVIDIA_L4_GPUS em $r = ${l4:-?} (precisa >= 1)"
   done
   all=$(gcloud compute project-info describe --format=json 2>/dev/null | python3 -c "import json,sys;print(next((int(q['limit']) for q in json.load(sys.stdin)['quotas'] if q['metric']=='GPUS_ALL_REGIONS'),''))" 2>/dev/null)
-  [[ -n "$all" ]] && awk "BEGIN{exit !(${all:-0} >= 2)}" && ok "cota GPUS_ALL_REGIONS = $all" || bad "cota GPUS_ALL_REGIONS = ${all:-?} (precisa >= 2; pedido aberto em 29/11)"
+  [[ -n "$all" ]] && awk "BEGIN{exit !(${all:-0} >= 1)}" && ok "cota GPUS_ALL_REGIONS = $all" || bad "cota GPUS_ALL_REGIONS = ${all:-?} (precisa >= 1: C2 e C3 usam uma L4 do GCP por vez)"
 else
   bad "gcloud sem projeto  ->  ! gcloud auth login && gcloud config set project <id>"
 fi
