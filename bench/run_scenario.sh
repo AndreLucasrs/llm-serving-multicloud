@@ -10,6 +10,8 @@
 #   CLIENT=vllm          vllm (vllm bench serve) | poisson (bench/poisson_client.py)
 #   MODEL=Qwen/Qwen2.5-3B-Instruct
 #   DATASET=data/ShareGPT_V3_unfiltered_cleaned_split.json
+#   DATASET_NAME=sharegpt  sharegpt | random (carga longa da H-lote: prompts sintéticos do próprio
+#     vllm bench; só com CLIENT=vllm). RANDOM_INPUT_LEN=2048 RANDOM_OUTPUT_LEN=128 RANDOM_RANGE_RATIO=0.1
 #   LEVELS_FILE=bench/levels.env   (LEVELS="low=1 mid=2 high=3", SLOs)
 #   LEVELS=...           sobrescreve o que está no arquivo
 #   REPS=5  NUM_PROMPTS=500  WARMUP_PROMPTS=50  SEED=42  COOLDOWN=15
@@ -50,6 +52,8 @@ LEVELS="${_O_LEVELS:-$LEVELS}" SLO_TTFT_MS="${_O_TTFT:-${SLO_TTFT_MS:-}}" SLO_TP
 CLIENT="${CLIENT:-vllm}"
 MODEL="${MODEL:-Qwen/Qwen2.5-3B-Instruct}"
 DATASET="${DATASET:-$ROOT/data/ShareGPT_V3_unfiltered_cleaned_split.json}"
+DATASET_NAME="${DATASET_NAME:-sharegpt}"
+RANDOM_INPUT_LEN="${RANDOM_INPUT_LEN:-2048}" RANDOM_OUTPUT_LEN="${RANDOM_OUTPUT_LEN:-128}" RANDOM_RANGE_RATIO="${RANDOM_RANGE_RATIO:-0.1}"
 REPS="${REPS:-5}"
 NUM_PROMPTS="${NUM_PROMPTS:-500}"
 WARMUP_PROMPTS="${WARMUP_PROMPTS:-50}"
@@ -64,7 +68,11 @@ read -r -a VLLM_BENCH_CMD <<< "${VLLM_BENCH:-vllm bench serve}"
 now() { "$PYTHON" -c 'import time; print(f"{time.time():.3f}")'; }
 log() { echo "[$(date '+%H:%M:%S')] [$SCENARIO] $*"; }
 
-[[ -f "$DATASET" ]] || { echo "dataset não encontrado: $DATASET (rode bench/get_dataset.sh)"; exit 1; }
+if [[ "$DATASET_NAME" == "random" ]]; then
+  [[ "$CLIENT" == "vllm" ]] || { echo "DATASET_NAME=random só com CLIENT=vllm"; exit 1; }
+else
+  [[ -f "$DATASET" ]] || { echo "dataset não encontrado: $DATASET (rode bench/get_dataset.sh)"; exit 1; }
+fi
 
 SCEN_DIR="$RESULTS_DIR/$SCENARIO"
 mkdir -p "$SCEN_DIR"
@@ -89,8 +97,11 @@ bench() {  # bench <rate> <num_prompts> <dir> <seed>
   if [[ "$CLIENT" == "vllm" ]]; then
     local goodput=()
     [[ -n "${SLO_TTFT_MS:-}" && -n "${SLO_TPOT_MS:-}" ]] && goodput=(--goodput "ttft:$SLO_TTFT_MS" "tpot:$SLO_TPOT_MS")
+    local data=(--dataset-name sharegpt --dataset-path "$DATASET")
+    [[ "$DATASET_NAME" == "random" ]] && data=(--dataset-name random --random-input-len "$RANDOM_INPUT_LEN" \
+      --random-output-len "$RANDOM_OUTPUT_LEN" --random-range-ratio "$RANDOM_RANGE_RATIO")
     "${VLLM_BENCH_CMD[@]}" --backend vllm --base-url "$BASE_URL" --endpoint /v1/completions \
-      --model "$MODEL" --dataset-name sharegpt --dataset-path "$DATASET" \
+      --model "$MODEL" "${data[@]}" \
       --num-prompts "$n" --request-rate "$rate" --seed "$seed" --ignore-eos \
       --percentile-metrics ttft,tpot,itl,e2el --metric-percentiles 50,90,99 ${goodput[@]+"${goodput[@]}"} \
       --save-result --save-detailed --result-dir "$dir" --result-filename bench.json \
@@ -112,6 +123,7 @@ run_one() {  # run_one <level> <rate> <rep> <num_prompts> <seed>
   cat > "$dir/meta.json" <<JSON
 {"scenario": "$SCENARIO", "level": "$level", "rate": $rate, "rep": "$rep", "num_prompts": $n,
  "seed": $seed, "client": "$CLIENT", "model": "$MODEL", "base_url": "$BASE_URL",
+ "dataset": "$DATASET_NAME", "random_input_len": $([[ "$DATASET_NAME" == random ]] && echo "$RANDOM_INPUT_LEN" || echo null),
  "t_start": $t0, "t_end": $t1, "status": "$status", "host": "$(hostname -s)",
  "git_commit": "$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo none)",
  "slo_ttft_ms": ${SLO_TTFT_MS:-null}, "slo_tpot_ms": ${SLO_TPOT_MS:-null}}

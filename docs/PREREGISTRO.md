@@ -18,7 +18,7 @@ valores-p corrigidos por Holm entre as três.
 
 | Parte | A → B | Métrica | Nível | Teste | Sustenta se |
 |---|---|---|---|---|---|
-| H-lote | C0 → C1 | ITL P99 por execução | `mid` | diferença | IC da razão exclui 1 |
+| H-lote | C0L → C1L (carga longa) | ITL P99 por execução | `mid` | diferença | IC da razão exclui 1 |
 | H-lat | C2 → C3 | TTFT **médio** por execução | `mid` | não inferioridade, X = 20% | limite superior do IC da razão < 1,20 |
 | H-custo | C1b → C2 | custo por mil pedidos na capacidade sob SLO da mesma repetição | capacidade | diferença | IC da razão exclui 1 |
 
@@ -28,8 +28,14 @@ valores-p corrigidos por Holm entre as três.
 - **TTFT médio, não P50:** com round-robin entre réplica perto e longe a distribuição é bimodal
   e a mediana cai na fronteira entre os modos. O TTFT de cada réplica é relatado à parte
   (o proxy registra o destino de cada pedido).
+- **Carga longa (C0L, C1L):** prompts sintéticos do `vllm bench serve --dataset-name random`,
+  2048 tokens de entrada (±10%) e 128 de saída, mesma réplica e sessão do C0/C1. Motivo: no
+  ShareGPT o prompt mediano tem ~64 tokens e o orçamento de 512 quase nunca corta um prefill
+  (teste local: 7 de 40 prompts acima de 512), então o efeito tenderia a nulo por construção.
+  C0 → C1 no ShareGPT fica exploratória e mostra se o efeito aparece numa carga realista.
 - **Nível `mid`:** 60% da capacidade de 1 réplica estimada no piloto (`analysis/pilot.py`).
-  A taxa exata sai do piloto e é registrada em `bench/levels.env` antes do C0.
+  A taxa exata sai do piloto e é registrada em `bench/levels.env` antes do C0; para a carga
+  longa, do piloto `pilotL` em `bench/levels-long.env`.
 
 ## Capacidade sob SLO
 
@@ -40,7 +46,7 @@ confirmada por segunda sonda. SLO_TBT = 5× o ITL P50 sem interferência, medido
 
 ## Exploratório (sem correção, relatado como tal)
 
-C1 → C1b, C1b → C2 (latência), C1b → C3, C1b → C4, C5a → C5b, todas as outras métricas e
+C0 → C1 (ShareGPT), C1 → C1b, C1b → C2 (latência), C1b → C3, C1b → C4, C5a → C5b, todas as outras métricas e
 níveis, e os testes de Mann-Whitney.
 
 ## Código

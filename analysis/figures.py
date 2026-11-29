@@ -32,7 +32,7 @@ except ImportError:
     import stats  # type: ignore
 
 # paleta categórica validada (ordem fixa, cor segue o cenário)
-COLORS = {"C0": "#2a78d6", "C1": "#eb6834", "C1b": "#7a5c2e", "C2": "#1baf7a", "C3": "#eda100",
+COLORS = {"C0": "#2a78d6", "C1": "#eb6834", "C0L": "#5b8fd9", "C1L": "#f09a6b", "C1b": "#7a5c2e", "C2": "#1baf7a", "C3": "#eda100",
           "C4": "#e87ba4", "C5a": "#008300", "C5b": "#6250d6", "pilot": "#e34948"}
 INK, INK_2, GRID = "#1f1f1e", "#5c5b55", "#e4e3de"
 

@@ -41,7 +41,8 @@ METRICS = ["ttft_mean_ms", "ttft_p50_ms", "ttft_p99_ms", "itl_p50_ms", "itl_p99_
 #   C3 = AWS us-east-2 + GCP us-west1 (outro provedor, longe). C2->C3 muda só a distância;
 #   C1b->C2 muda só o provedor da 2ª réplica (a distância fica pequena).
 COMPARISONS = [
-    ("C0", "C1", "Montagem do lote", "Escalonamento", ["itl_p99_ms", "ttft_p50_ms", "goodput_req_per_s"]),
+    ("C0", "C1", "Montagem do lote (ShareGPT)", "Escalonamento", ["itl_p99_ms", "ttft_p50_ms", "goodput_req_per_s"]),
+    ("C0L", "C1L", "Montagem do lote (prompts longos)", "Escalonamento", ["itl_p99_ms", "ttft_mean_ms", "goodput_req_per_s"]),
     ("C1", "C1b", "1 ou 2 réplicas (locais)", "Configuração", ["ttft_p99_ms", "req_per_s", "usd_per_1k_req"]),
     ("C1b", "C2", "Provedor da 2ª réplica (perto)", "Configuração", ["ttft_p50_ms", "ttft_p99_ms", "usd_per_1k_req"]),
     ("C2", "C3", "Distância da 2ª réplica (mesmo par de provedores)", "Escalonamento",
@@ -83,7 +84,9 @@ PRIMARY = [
     # TTFT MÉDIO, não P50: com round-robin entre réplica perto e longe a distribuição é bimodal e a
     # mediana cai na fronteira entre os modos (revisor de método). X = 20%, fixado antes do piloto.
     ("H-lat", "C2", "C3", "ttft_mean_ms", "mid", "nao_inferioridade"),
-    ("H-lote", "C0", "C1", "itl_p99_ms", "mid", "diferenca"),
+    # carga longa (prompts ~2048 tokens): onde o orçamento de 512 de fato corta o prefill;
+    # no ShareGPT (prompt mediano ~64 tokens) a comparação C0 -> C1 fica exploratória
+    ("H-lote", "C0L", "C1L", "itl_p99_ms", "mid", "diferenca"),
     # custo por mil pedidos operando na capacidade sob SLO da mesma repetição (bisseção)
     ("H-custo", "C1b", "C2", "usd_per_1k_at_capacity", "capacity", "diferenca"),
 ]

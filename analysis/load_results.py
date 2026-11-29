@@ -95,7 +95,7 @@ def load(results_dir: str | Path = "results", include_pilot: bool = False,
         run_dir = bench_path.parent
         level_dir = run_dir.parent
         scen_dir = level_dir.parent
-        if level_dir.name in SKIP_LEVELS or (scen_dir.name == "pilot" and not include_pilot):
+        if level_dir.name in SKIP_LEVELS or (scen_dir.name.startswith("pilot") and not include_pilot):
             continue
         meta_path = run_dir / "meta.json"
         meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}

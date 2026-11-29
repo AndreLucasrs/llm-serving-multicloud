@@ -73,7 +73,14 @@ rsync -avz client-use2:~/sky_workdir/results/ results/
 python analysis/pilot.py results          # sugere LEVELS, SLO_TTFT_MS e SLO_TPOT_MS
 ```
 
-Copiar a sugestão para `bench/levels.env` e fazer commit **antes** do C0. Medir o RTT do
+Copiar a sugestão para `bench/levels.env` e fazer commit **antes** do C0. Repetir para a carga
+longa da H-lote (C0L/C1L):
+
+```bash
+sky exec client-use2 --secret OPENAI_API_KEY="$VLLM_API_KEY" \
+  "source ~/venv/bin/activate && cd ~/sky_workdir && PILOT_NAME=pilotL DATASET_NAME=random RATES='0.25 0.5 1 1.5 2 3' bench/pilot_sweep.sh http://$EP"
+python analysis/pilot.py results --scenario pilotL    # -> bench/levels-long.env
+``` Medir o RTT do
 cliente até cada região do GCP pelo tempo de conexão TCP (o ICMP costuma estar bloqueado):
 
 ```bash
@@ -91,6 +98,7 @@ Em todos: `sky exec client-… --secret OPENAI_API_KEY="$VLLM_API_KEY" "source ~
 |---|---|---|
 | C0 | `sky launch -c r-use2 infra/replica.yaml --infra aws/us-east-2 --env MAX_NUM_BATCHED_TOKENS=4096 --secret VLLM_API_KEY -y` | `bench/run_scenario.sh C0 http://$EP` |
 | C1 | mesma VM: `sky cancel r-use2 -a -y` e o mesmo `sky launch` com `MAX_NUM_BATCHED_TOKENS=512` | `bench/run_scenario.sh C1 http://$EP` |
+| C0L / C1L | mesma réplica do C0 / C1, logo depois | `LEVELS_FILE=bench/levels-long.env bench/run_scenario.sh C0L http://$EP` (e `C1L`) |
 | C1b | + `sky launch -c r-use2b infra/replica.yaml --infra aws/us-east-2 --secret VLLM_API_KEY -y` | `nohup python proxy/rr_proxy.py --port 9000 --log results/proxy_C1b.jsonl --upstream local=http://$EP --upstream remote=http://$EP_B &` e `PROXY_LOG=results/proxy_C1b.jsonl bench/run_scenario.sh C1b http://127.0.0.1:9000` |
 | C2 | troque a 2ª: `sky launch -c r-gcp-e4 infra/replica.yaml --infra gcp/us-east4 --secret VLLM_API_KEY -y` | igual ao C1b, com `remote=http://$EP_E4` e `C2` |
 | C3 | troque a 2ª: `sky launch -c r-gcp-w1 infra/replica.yaml --infra gcp/us-west1 --secret VLLM_API_KEY -y` | igual ao C1b, com `remote=http://$EP_W1` e `C3` |

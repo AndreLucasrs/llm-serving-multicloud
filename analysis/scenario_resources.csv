@@ -3,6 +3,10 @@ C0,aws-g6xl-use2-od,serving
 C0,aws-client-use2,client
 C1,aws-g6xl-use2-od,serving
 C1,aws-client-use2,client
+C0L,aws-g6xl-use2-od,serving
+C0L,aws-client-use2,client
+C1L,aws-g6xl-use2-od,serving
+C1L,aws-client-use2,client
 C1b,aws-g6xl-use2-od,serving
 C1b,aws-g6xl-use2-od,serving
 C1b,aws-client-use2,client

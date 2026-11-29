@@ -20,7 +20,7 @@ sob SLO e o custo por mil pedidos, servindo o Qwen2.5-3B-Instruct em GPUs NVIDIA
 
 | ID | Hipótese | Comparação primária |
 |---|---|---|
-| H-lote | Orçamento de 512 tokens por passo (estilo Sarathi-Serve) reduz o ITL P99 em relação a 4096 | C0 → C1 |
+| H-lote | Orçamento de 512 tokens por passo (estilo Sarathi-Serve) reduz o ITL P99 em relação a 4096, com prompts longos | C0L → C1L |
 | H-lat | Afastar a segunda réplica (mesmo par de provedores) aumenta o TTFT médio em menos de 20% | C2 → C3 |
 | H-custo | Trocar o provedor da segunda réplica muda o custo por mil pedidos na capacidade sob SLO | C1b → C2 |
 
@@ -37,6 +37,7 @@ A conta AWS do projeto só permite a região us-east-2 (Ohio), então a variaç�
 |---|---|---|---|
 | C0 | orçamento 4096 (baseline) | 1× L4 AWS us-east-2 | AWS us-east-2 |
 | C1 | orçamento 512 | 1× L4 AWS us-east-2 | AWS us-east-2 |
+| C0L / C1L | C0 e C1 com prompts longos (~2048 tokens) | mesma réplica | AWS us-east-2 |
 | C1b | controle: 2 réplicas locais | 2× L4 AWS us-east-2, proxy round-robin | AWS us-east-2 |
 | C2 | outro provedor, perto | L4 AWS us-east-2 + L4 GCP us-east4 | AWS us-east-2 |
 | C3 | outro provedor, longe | L4 AWS us-east-2 + L4 GCP us-west1 | AWS us-east-2 |
