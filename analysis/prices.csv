@@ -1,9 +1,14 @@
 resource_id,provider,region,instance,gpu,pricing,price,currency,fx_to_usd,source,checked_on
-aws-g6xl-use2-od,aws,us-east-2,g6.xlarge,L4,on-demand,0.8048,USD,1,"AWS EC2 On-Demand pricing (CONFIRMAR para us-east-2 na véspera)",
-aws-g6xl-spot,aws,us-east-2,g6.xlarge,L4,spot,0.35,USD,1,"PLACEHOLDER: usar o preço spot registrado no C4 (sky serve status / histórico de spot)",
-gcp-g2s4-use4-od,gcp,us-east4,g2-standard-4,L4,on-demand,0.7068,USD,1,"GCP Compute pricing g2-standard-4 (CONFIRMAR para us-east4; valor copiado de us-west1)",
-gcp-g2s4-usw1-od,gcp,us-west1,g2-standard-4,L4,on-demand,0.7068,USD,1,"GCP Compute pricing g2-standard-4 (CONFIRMAR para us-west1)",
+aws-g6xl-use2-od,aws,us-east-2,g6.xlarge,L4,on-demand,0.8048,USD,1,"AWS Price List oficial, us-east-2 index.csv (Last-Modified 03/12/2026), Linux, tenancy Shared, OnDemand; consultado 05/12/2026",2026-12-05
+aws-g6xl-spot,aws,us-east-2,g6.xlarge,L4,spot,0.35,USD,1,PLACEHOLDER: usar o preço spot registrado no C4 (sky serve status / histórico de spot),
+gcp-g2s4-use4-od,gcp,us-east4,g2-standard-4,L4,on-demand,0.7045,USD,1,"Cloud Billing Catalog API oficial (serviço 6F81-5844-456A), soma GPU L4 + 4 vCPU G2 + 16 GiB G2; consultado 05/12/2026",2026-12-05
+gcp-g2s4-usw1-od,gcp,us-west1,g2-standard-4,L4,on-demand,0.7068,USD,1,GCP Compute pricing g2-standard-4 (CONFIRMAR para us-west1),
 magalu-gpu-brse1,magalu,br-se1,(confirmar),L40,on-demand,8.96,BRL,0.19,"Dossiê do projeto: L40 R$ 8,96/h (CONFIRMAR preço e câmbio do dia; registrar a data)",
-aws-client-use2,aws,us-east-2,m6i.large,-,on-demand,0.096,USD,1,"VM do cliente (CONFIRMAR para us-east-2)",
-gcp-client-sae1,gcp,southamerica-east1,e2-standard-2,-,on-demand,0.10,USD,1,"PLACEHOLDER: VM do cliente do C5 em São Paulo (CONFIRMAR)",
-aws-skyserve-ctrl,aws,us-east-2,m6i.xlarge,-,on-demand,0.192,USD,1,"controlador do SkyServe (CONFIRMAR o tipo em sky status)",
+aws-client-use2,aws,us-east-2,m6i.large,-,on-demand,0.096,USD,1,VM do cliente (CONFIRMAR para us-east-2),
+gcp-client-sae1,gcp,southamerica-east1,e2-standard-2,-,on-demand,0.10,USD,1,PLACEHOLDER: VM do cliente do C5 em São Paulo (CONFIRMAR),
+aws-skyserve-ctrl,aws,us-east-2,m6i.xlarge,-,on-demand,0.192,USD,1,controlador do SkyServe (CONFIRMAR o tipo em sky status),
+aws-g6-2xl-use2-od,aws,us-east-2,g6.2xlarge,L4,on-demand,0.9776,USD,1,"AWS Price List oficial, us-east-2 index.csv (Last-Modified 03/12/2026), Linux, tenancy Shared, OnDemand; consultado 05/12/2026",2026-12-05
+gcp-g2s4-usw4-od,gcp,us-west4,g2-standard-4,L4,on-demand,0.7961,USD,1,"Cloud Billing Catalog API oficial (serviço 6F81-5844-456A), soma GPU L4 + 4 vCPU G2 + 16 GiB G2; consultado 05/12/2026",2026-12-05
+gcp-g2s4-use4-spot,gcp,us-east4,g2-standard-4,L4,spot,0.3925,USD,1,"Cloud Billing Catalog API oficial (serviço 6F81-5844-456A), soma GPU L4 + 4 vCPU G2 + 16 GiB G2; consultado 05/12/2026 (preço spot do dia; varia)",2026-12-05
+gcp-g2s4-usw4-spot,gcp,us-west4,g2-standard-4,L4,spot,0.4765,USD,1,"Cloud Billing Catalog API oficial (serviço 6F81-5844-456A), soma GPU L4 + 4 vCPU G2 + 16 GiB G2; consultado 05/12/2026 (preço spot do dia; varia)",2026-12-05
+aws-client-use2-xl,aws,us-east-2,m6i.xlarge,-,on-demand,0.192,USD,1,tipo real do cliente (sky status); fora do custo de servir,2026-12-05

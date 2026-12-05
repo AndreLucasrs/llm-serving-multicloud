@@ -17,6 +17,10 @@
 #   REPS=5  NUM_PROMPTS=500  WARMUP_PROMPTS=50  SEED=42  COOLDOWN=15
 #   A repetição k usa a semente SEED+k (rep1 = 43, rep2 = 44…), igual em todos os cenários:
 #   a rep k do C1 e a do C2 recebem os mesmos pedidos (comparação pareada). Aquecimento: SEED+1000.
+#   REP_FROM=1           (grade) começa na rep REP_FROM, com a mesma semente; o aquecimento roda sempre.
+#     Serve para refazer as repetições perdidas quando a réplica cai.
+#   Uma repetição só fica status=ok com falhas <= 1% dos pedidos (limite do PREREGISTRO). Se uma falhar e o servidor não
+#   responder mais, o cenário pára com código 3.
 #   RESULTS_DIR=results
 #   PROXY_LOG=           se setado, recorta o log do proxy para cada execução
 #   MONITOR=none         local: roda bench/gpu_monitor.sh nesta máquina durante o cenário
@@ -120,6 +124,11 @@ run_one() {  # run_one <level> <rate> <rep> <num_prompts> <seed>
   t0="$(now)"
   bench "$rate" "$n" "$dir" "$seed" || status=failed
   t1="$(now)"
+  # o vllm bench sai com 0 mesmo quando os pedidos falham (ex.: réplica spot preemptada):
+  # a repetição só vale com falhas <= 1% dos pedidos (mesmo limite do PREREGISTRO)
+  local done_n
+  done_n=$("$PYTHON" -c "import json,sys;print(json.load(open(sys.argv[1])).get('completed',0))" "$dir/bench.json" 2>/dev/null || echo 0)
+  awk -v d="$done_n" -v n="$n" 'BEGIN{exit !(d >= 0.99*n)}' || status=failed
   cat > "$dir/meta.json" <<JSON
 {"scenario": "$SCENARIO", "level": "$level", "rate": $rate, "rep": "$rep", "num_prompts": $n,
  "seed": $seed, "client": "$CLIENT", "model": "$MODEL", "base_url": "$BASE_URL",
@@ -131,7 +140,11 @@ JSON
   if [[ -n "$PROXY_LOG" && -f "$PROXY_LOG" ]]; then
     "$PYTHON" "$HERE/slice_jsonl.py" "$PROXY_LOG" "$t0" "$t1" "$dir/proxy.jsonl" >/dev/null
   fi
-  log "$level rate=$rate $rep -> $status ($(tail -n 1 "$dir/client.log" 2>/dev/null | cut -c1-120))"
+  log "$level rate=$rate $rep -> $status (completed=$done_n/$n)"
+  if [[ "$status" != ok ]] && ! curl -sf -m 10 ${OPENAI_API_KEY:+-H "Authorization: Bearer $OPENAI_API_KEY"} "$BASE_URL/v1/models" >/dev/null; then
+    log "servidor não responde em $BASE_URL; parando o cenário (refazer a partir de $rep com REP_FROM)"
+    exit 3
+  fi
   sleep "$COOLDOWN"
 }
 
@@ -198,7 +211,7 @@ if [[ "${MODE:-grid}" == "bisect" ]]; then
 fi
 
 log "níveis: $LEVELS | reps=$REPS | prompts=$NUM_PROMPTS | cliente=$CLIENT | url=$BASE_URL"
-for rep in warmup $(seq -f "rep%g" 1 "$REPS"); do
+for rep in warmup $(seq -f "rep%g" "${REP_FROM:-1}" "$REPS"); do
   for lv in $LEVELS; do
     level="${lv%%=*}"; rate="${lv#*=}"
     if [[ "$rep" == "warmup" ]]; then

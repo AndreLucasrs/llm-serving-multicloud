@@ -6,6 +6,8 @@ Estrutura esperada:
     results/<cenario>/<nivel>/<rep>/proxy.jsonl  (opcional; C1b, C2, C3)
     results/<cenario>/gpu_<replica>.csv          (opcional; gpu_monitor.sh)
 
+bench.json e proxy.jsonl podem estar comprimidos (.gz): é assim que ficam no repositório.
+
 Todas as métricas são recalculadas a partir dos dados por pedido, para que os dois
 clientes (vllm e poisson) passem pela mesma conta. Com o servidor em
 --enable-per-request-metrics, o TTFT do cliente se decompõe em fila no servidor +
@@ -14,6 +16,7 @@ TTFT no servidor + sobrecarga de rede (net_overhead = o resto).
 
 from __future__ import annotations
 
+import gzip
 import json
 from pathlib import Path
 
@@ -21,6 +24,21 @@ import numpy as np
 import pandas as pd
 
 SKIP_LEVELS = {"_warmup"}
+
+
+def resolve(path: Path) -> Path:
+    """Devolve path ou, se ele não existir, a versão comprimida path.gz."""
+    gz = path.with_name(path.name + ".gz")
+    return gz if not path.exists() and gz.exists() else path
+
+
+def read_text(path: Path) -> str:
+    """Lê um arquivo de texto, comprimido (.gz) ou não."""
+    path = resolve(path)
+    if path.suffix == ".gz":
+        with gzip.open(path, "rt") as f:
+            return f.read()
+    return path.read_text()
 
 
 def _pct(values, q):
@@ -80,10 +98,10 @@ def _monitor_stats(scen_dir: Path, t0: float, t1: float) -> dict:
 
 
 def load_proxy(run_dir: Path) -> pd.DataFrame:
-    path = run_dir / "proxy.jsonl"
+    path = resolve(run_dir / "proxy.jsonl")
     if not path.exists() or path.stat().st_size == 0:
         return pd.DataFrame()
-    return pd.read_json(path, lines=True)
+    return pd.read_json(path, lines=True)  # pandas descomprime .gz pela extensão
 
 
 def load(results_dir: str | Path = "results", include_pilot: bool = False,
@@ -91,15 +109,16 @@ def load(results_dir: str | Path = "results", include_pilot: bool = False,
     """Retorna (runs, requests). runs: 1 linha por execução; requests: 1 linha por pedido."""
     results_dir = Path(results_dir)
     run_rows, req_frames = [], []
-    for bench_path in sorted(results_dir.glob("*/*/*/bench.json")):
-        run_dir = bench_path.parent
+    bench_paths = {p.parent: p for p in results_dir.glob("*/*/*/bench.json.gz")}
+    bench_paths.update({p.parent: p for p in results_dir.glob("*/*/*/bench.json")})
+    for run_dir, bench_path in sorted(bench_paths.items()):
         level_dir = run_dir.parent
         scen_dir = level_dir.parent
         if level_dir.name in SKIP_LEVELS or (scen_dir.name.startswith("pilot") and not include_pilot):
             continue
         meta_path = run_dir / "meta.json"
         meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
-        bench = json.loads(bench_path.read_text())
+        bench = json.loads(read_text(bench_path))
         reqs, all_itl = _requests_from_bench(bench)
 
         s_ttft = slo_ttft_ms or meta.get("slo_ttft_ms")

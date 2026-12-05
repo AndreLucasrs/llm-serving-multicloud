@@ -21,17 +21,17 @@ from pathlib import Path
 import numpy as np
 
 try:
-    from analysis.load_results import _requests_from_bench
+    from analysis.load_results import _requests_from_bench, read_text
 except ImportError:  # rodando como script dentro de analysis/
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from load_results import _requests_from_bench  # type: ignore
+    from load_results import _requests_from_bench, read_text  # type: ignore
 
 MAX_DELAY_MS = 2000.0
 MAX_FAILURE = 0.01
 
 
 def check(run_dir: Path, slo_tbt_ms: float | None = None) -> dict:
-    bench = json.loads((run_dir / "bench.json").read_text())
+    bench = json.loads(read_text(run_dir / "bench.json"))
     meta_path = run_dir / "meta.json"
     meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
     slo = slo_tbt_ms if slo_tbt_ms is not None else meta.get("slo_tpot_ms")

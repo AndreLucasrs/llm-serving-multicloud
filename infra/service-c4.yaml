@@ -7,7 +7,7 @@
 service:
   readiness_probe:
     path: /health            # o /health do vLLM não exige a API key
-    initial_delay_seconds: 300
+    initial_delay_seconds: 1800   # setup (pip vllm + download do modelo) passa de 5 min; 300 derrubou as réplicas em 04/12 (D12)
   replica_policy:
     min_replicas: 2
     max_replicas: 2
