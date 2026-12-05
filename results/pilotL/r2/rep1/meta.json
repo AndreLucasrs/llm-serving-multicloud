@@ -1,0 +1,6 @@
+{"scenario": "pilotL", "level": "r2", "rate": 2, "rep": "rep1", "num_prompts": 200,
+ "seed": 43, "client": "vllm", "model": "Qwen/Qwen2.5-3B-Instruct", "base_url": "http://18.119.105.95:8000",
+ "dataset": "random", "random_input_len": 2048,
+ "t_start": 1796258863.327, "t_end": 1796258979.843, "status": "ok", "host": "ip-172-31-4-138",
+ "git_commit": "6f4ea41",
+ "slo_ttft_ms": 405, "slo_tpot_ms": 132}

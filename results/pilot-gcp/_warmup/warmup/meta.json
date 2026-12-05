@@ -1,0 +1,6 @@
+{"scenario": "pilot-gcp", "level": "_warmup", "rate": 0.5, "rep": "warmup", "num_prompts": 50,
+ "seed": 1042, "client": "vllm", "model": "Qwen/Qwen2.5-3B-Instruct", "base_url": "http://8.235.46.184:8000",
+ "dataset": "sharegpt", "random_input_len": null,
+ "t_start": 1796209974.741, "t_end": 1796210117.160, "status": "ok", "host": "client-e4-04245a36-head-6e5dwis7-compute",
+ "git_commit": "04d0392",
+ "slo_ttft_ms": 2000, "slo_tpot_ms": 100}

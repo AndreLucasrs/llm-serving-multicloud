@@ -1,0 +1,1 @@
+{"rate": 17.68, "served_req_s": 12.551, "itl_p99_ms": 84.02, "delay_p50_tail_ms": 12464.39, "delay_p50_all_ms": 6384.6, "delay_source": "server_queue", "failure_rate": 0.0, "slo_tbt_ms": 132, "meets": false}

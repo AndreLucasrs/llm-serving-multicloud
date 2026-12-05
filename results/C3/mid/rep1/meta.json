@@ -1,0 +1,6 @@
+{"scenario": "C3", "level": "mid", "rate": 3.0, "rep": "rep1", "num_prompts": 500,
+ "seed": 43, "client": "vllm", "model": "Qwen/Qwen2.5-3B-Instruct", "base_url": "http://127.0.0.1:9000",
+ "dataset": "sharegpt", "random_input_len": null,
+ "t_start": 1796357102.135, "t_end": 1796357312.582, "status": "ok", "host": "ip-172-31-15-15",
+ "git_commit": "6f4ea41",
+ "slo_ttft_ms": 405, "slo_tpot_ms": 132}
