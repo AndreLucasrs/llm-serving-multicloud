@@ -1,0 +1,60 @@
+# Réplica vLLM (C0, C1, C1b, C2, C3, C5a). Nuvem e região vão na linha de comando, por exemplo:
+#   sky launch -c r-use2 infra/replica.yaml --infra aws/us-east-2 \
+#       --env MAX_NUM_BATCHED_TOKENS=512 --secret VLLM_API_KEY -y
+#   sky launch -c r-gcp-e4 infra/replica.yaml --infra gcp/us-east4 --secret VLLM_API_KEY -y   (C2)
+#   sky launch -c r-gcp-w1 infra/replica.yaml --infra gcp/us-west1 --secret VLLM_API_KEY -y   (C3)
+# AWS: a conta só permite us-east-2 (nova experiência da AWS).
+# (SkyPilot < 0.9: use --cloud aws --region us-east-2 em vez de --infra.)
+# Endpoint: sky status --endpoint 8000 r-use2
+name: vllm-replica
+
+resources:
+  accelerators: L4:1
+  ports: 8000
+  disk_size: 100
+  # sem use_spot: sob demanda. O C4 usa infra/service-c4.yaml.
+
+workdir: .   # sincroniza o repositório (gpu_monitor.sh) para ~/sky_workdir
+
+envs:
+  MODEL: Qwen/Qwen2.5-3B-Instruct
+  VLLM_VERSION: "0.33.0"          # fixar a MESMA versão em todas as réplicas (ver VERSIONS.md)
+  MAX_NUM_BATCHED_TOKENS: 512     # C0: 4096 | demais: 512
+  MAX_MODEL_LEN: 4096
+  MAX_NUM_SEQS: 64
+  SEED: 42
+
+secrets:
+  VLLM_API_KEY: null   # passar com --secret VLLM_API_KEY (lido do ambiente local; nunca no YAML)
+
+setup: |
+  set -e
+  command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
+  export PATH="$HOME/.local/bin:$PATH"
+  [ -d ~/vllm-venv ] || uv venv ~/vllm-venv --python 3.12
+  uv pip install --python ~/vllm-venv/bin/python "vllm==${VLLM_VERSION}"
+  # baixa os pesos no setup, para o cold start do serviço não contar o download
+  ~/vllm-venv/bin/python -c "from huggingface_hub import snapshot_download as d; d('${MODEL}')"
+
+run: |
+  set -e
+  source ~/vllm-venv/bin/activate
+  # registro das versões desta réplica (copiar para results/<cenario>/versions_<cluster>.txt)
+  { date -u; hostname; nvidia-smi; vllm --version; python -c "import torch;print('torch',torch.__version__,'cuda',torch.version.cuda)"; } > ~/versions.txt 2>&1
+  # monitor de GPU a cada 1 s, enquanto a réplica estiver de pé
+  pkill -f gpu_monitor.sh || true
+  nohup bash ~/sky_workdir/bench/gpu_monitor.sh ~/gpu.csv > /dev/null 2>&1 &
+  # chunked prefill é sempre ligado no vLLM V1; o orçamento controla a política:
+  # 4096 >= MAX_MODEL_LEN -> o prompt inteiro entra num passo (prioriza prefill, C0)
+  # 512 -> prefill em pedaços intercalados com decode (estilo Sarathi, C1+)
+  # prefix caching desligado: o V1 liga por padrão, e prompts repetidos entre repetições
+  # reaproveitariam o cache (repetições não independentes, efeito do prefill escondido)
+  vllm serve "$MODEL" --host 0.0.0.0 --port 8000 \
+    --api-key "$VLLM_API_KEY" \
+    --max-model-len "$MAX_MODEL_LEN" \
+    --max-num-batched-tokens "$MAX_NUM_BATCHED_TOKENS" \
+    --max-num-seqs "$MAX_NUM_SEQS" \
+    --seed "$SEED" \
+    --disable-log-requests \
+    --enable-per-request-metrics \
+    --disable-prefix-caching

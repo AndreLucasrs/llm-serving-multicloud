@@ -1,0 +1,4 @@
+parte,A,B,metrica,nivel,tipo,n_pares,razao,ic_baixo,ic_alto,p,t,sustenta,p_holm,significativo_holm
+H-lat,C2,C3,ttft_mean_ms,mid,nao_inferioridade,0,,,,,,,1.0,False
+H-lote,C0L,C1L,itl_p99_ms,mid,diferenca,5,0.30789457881775084,0.3030283364310028,0.31283896675103584,3.377024737442164e-09,-205.29911602151722,True,1.0131074212326492e-08,True
+H-custo,C1b,C2,usd_per_1k_at_capacity,capacity,diferenca,0,,,,,,,1.0,False

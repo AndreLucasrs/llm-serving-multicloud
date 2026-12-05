@@ -1,0 +1,6 @@
+02/12 18:01 1-vllm-replica max_num_batched_tokens=4096
+02/12 18:39 2-vllm-replica max_num_batched_tokens=512
+02/12 19:41 3-vllm-replica max_num_batched_tokens=4096
+02/12 20:44 4-vllm-replica max_num_batched_tokens=512
+02/12 21:46 5-vllm-replica max_num_batched_tokens=4096
+02/12 22:48 6-vllm-replica max_num_batched_tokens=512

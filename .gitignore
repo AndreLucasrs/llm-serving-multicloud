@@ -15,3 +15,10 @@ infra/magalu/user-data.rendered.yaml
 .venv-sky/
 .localtest/
 results/creditos.csv
+
+# estado gerado pelos scripts de orquestração
+scripts/orquestracao/**/*.log
+scripts/orquestracao/**/*.txt
+# cópias de segurança locais
+*.bak-*
+*.bak

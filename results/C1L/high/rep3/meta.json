@@ -1,0 +1,6 @@
+{"scenario": "C1L", "level": "high", "rate": 1.8, "rep": "rep3", "num_prompts": 500,
+ "seed": 45, "client": "vllm", "model": "Qwen/Qwen2.5-3B-Instruct", "base_url": "http://136.90.64.92:8000",
+ "dataset": "random", "random_input_len": 2048,
+ "t_start": 1796256494.748, "t_end": 1796256793.195, "status": "ok", "host": "client-hl-04245a36-head-1j5esf3p-compute",
+ "git_commit": "6f4ea41",
+ "slo_ttft_ms": 1686, "slo_tpot_ms": 133}

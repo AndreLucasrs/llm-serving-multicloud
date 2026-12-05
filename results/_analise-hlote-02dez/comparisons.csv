@@ -1,0 +1,10 @@
+A,B,decision,type,level,metric,mean_A,mean_B,effect_pct,U,p_value,n_A,n_B,significant_0.05
+C0L,C1L,Montagem do lote (prompts longos),Escalonamento,high,itl_p99_ms,470.7336567958828,98.21421426720917,-79.13592689851018,25.0,0.007936507936507936,5,5,True
+C0L,C1L,Montagem do lote (prompts longos),Escalonamento,high,ttft_mean_ms,509.51805598626214,718.8926087716187,41.09266596648379,0.0,0.007936507936507936,5,5,True
+C0L,C1L,Montagem do lote (prompts longos),Escalonamento,high,goodput_req_per_s,1.7646169050868612,1.7107432770520017,-3.0529928552513583,25.0,0.007936507936507936,5,5,True
+C0L,C1L,Montagem do lote (prompts longos),Escalonamento,low,itl_p99_ms,254.51618884416612,81.58546774793285,-67.94488078796213,25.0,0.007936507936507936,5,5,True
+C0L,C1L,Montagem do lote (prompts longos),Escalonamento,low,ttft_mean_ms,340.66989478649987,407.7099057656027,19.678877413314506,0.0,0.007936507936507936,5,5,True
+C0L,C1L,Montagem do lote (prompts longos),Escalonamento,low,goodput_req_per_s,0.5971003524966894,0.5972949339304895,0.03258772716956532,15.0,0.6904761904761905,5,5,False
+C0L,C1L,Montagem do lote (prompts longos),Escalonamento,mid,itl_p99_ms,283.9416157792166,87.42657987235725,-69.20966317937093,25.0,0.007936507936507936,5,5,True
+C0L,C1L,Montagem do lote (prompts longos),Escalonamento,mid,ttft_mean_ms,403.94783244041264,502.92322478163976,24.502023378433954,0.0,0.007936507936507936,5,5,True
+C0L,C1L,Montagem do lote (prompts longos),Escalonamento,mid,goodput_req_per_s,1.1887115601590494,1.1852253775256707,-0.29327405825112796,19.0,0.2222222222222222,5,5,False
