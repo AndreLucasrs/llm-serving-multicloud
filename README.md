@@ -20,6 +20,8 @@ gerenciamento de recursos para servir LLMs.
   o limite era 20%). Quase todo o acréscimo ocorre fora do servidor.
 - **H-custo:** a capacidade sob SLO foi equivalente entre C1b e C2, então o custo por mil
   pedidos segue o preço por hora; o sinal depende da máquina e do modelo de cobrança.
+- **Gasto real:** US$ 21,83 na AWS (faturamento em 05/12/2026; teto de US$ 50) e R$ 76,80 no GCP,
+  coberto por créditos.
 
 ## Reproduzir a análise
 ```
