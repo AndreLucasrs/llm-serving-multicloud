@@ -26,6 +26,7 @@ gerenciamento de recursos para servir LLMs.
 make setup
 .venv/bin/python analysis/stats.py results --out analysis/out   # tabelas e testes primários
 .venv/bin/python analysis/paper_figs.py results --out paper/figs  # figuras do artigo
+.venv/bin/python analysis/extra_figs.py results --out paper/figs  # capacidade por cenário e uso da GPU
 ```
 Os arquivos grandes (`bench.json`, `*.jsonl`) estão comprimidos em `.gz`; a análise lê os dois
 formatos. `results/_invalidas/` guarda execuções descartadas, com o motivo em `docs/DESVIOS.md`.
