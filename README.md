@@ -90,5 +90,4 @@ results/    dados brutos de todas as execuções (comprimidos)
 paper/figs/ figuras do artigo
 ```
 
-O código está na branch `feature/experimento-multicloud` até ser revisado; o passo a passo
-de execução fica em `docs/EXECUCAO.md` nessa branch.
+O passo a passo de execução está em `docs/EXECUCAO.md`.
