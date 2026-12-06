@@ -101,7 +101,7 @@ Em todos: `sky exec client-… --secret OPENAI_API_KEY="$VLLM_API_KEY" "source ~
 | C0L / C1L | mesma réplica do C0 / C1, logo depois | `LEVELS_FILE=bench/levels-long.env bench/run_scenario.sh C0L http://$EP` (e `C1L`) |
 | C1b | + `sky launch -c r-use2b infra/replica.yaml --infra aws/us-east-2 --secret VLLM_API_KEY -y` | `nohup python proxy/rr_proxy.py --port 9000 --log results/proxy_C1b.jsonl --upstream local=http://$EP --upstream remote=http://$EP_B &` e `PROXY_LOG=results/proxy_C1b.jsonl bench/run_scenario.sh C1b http://127.0.0.1:9000` |
 | C2 | troque a 2ª: `sky launch -c r-gcp-e4 infra/replica.yaml --infra gcp/us-east4 --secret VLLM_API_KEY -y` | igual ao C1b, com `remote=http://$EP_E4` e `C2` |
-| C3 | troque a 2ª: `sky launch -c r-gcp-w1 infra/replica.yaml --infra gcp/us-west1 --secret VLLM_API_KEY -y` | igual ao C1b, com `remote=http://$EP_W1` e `C3` |
+| C3 | troque a 2ª: `sky launch -c r-gcp-w4 infra/replica.yaml --infra gcp/us-west4 --secret VLLM_API_KEY -y` (plano: us-west1; D9) | igual ao C1b, com `remote=http://$EP_W4` e `C3` |
 | C4 | `sky serve up -n c4 infra/service-c4.yaml --secret VLLM_API_KEY -y` | `bench/run_scenario.sh C4 http://$(sky serve status c4 --endpoint)` |
 | C5a | cliente `sky launch -c client-sae1 infra/client.yaml --infra gcp/southamerica-east1 -y` + réplica C1 | `bench/run_scenario.sh C5a http://$EP` |
 | C5b | `infra/magalu/create_vm.sh` (ler o cabeçalho) | `bench/run_scenario.sh C5b http://<ip-magalu>:8000` |

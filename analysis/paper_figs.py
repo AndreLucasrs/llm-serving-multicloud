@@ -74,7 +74,7 @@ def fig_rede(lvr: pd.DataFrame, out: Path) -> None:
     for xi, v in zip(x, d.local_ms):
         ax.text(xi - (w + 0.04) / 2, v + 1.5, f"{v:.0f}", ha="center", va="bottom", fontsize=7)
     ax.set_xticks(x, ["C1b\n(AWS us-east-2)", "C2\n(GCP us-east4)", "C3\n(GCP us-west4)"])
-    ax.set_ylabel("TTFT cliente − servidor, P50 (ms)")
+    ax.set_ylabel("Fora do servidor, P50 (ms)")
     ax.grid(axis="x", visible=False)
     ax.legend(frameon=False, loc="upper left")
     _save(fig, out, "rede")
@@ -105,7 +105,7 @@ def fig_custo(cs: pd.DataFrame, out: Path) -> None:
                 ecolor=INK, elinewidth=1, capsize=2, markersize=5)
     ax.axvline(1, color=INK_2, linewidth=0.8, linestyle=":")
     for yi, r in zip(y, cs.razao):
-        ax.text(r, yi + 0.18, f"{r:.2f}", ha="center", va="bottom", fontsize=7)
+        ax.text(r, yi + 0.18, f"{r:.2f}".replace(".", ","), ha="center", va="bottom", fontsize=7)
     ax.set_yticks(y, [c.replace("\n", " ") for c in cs.caso], fontsize=6.5)
     ax.set_xlabel("Custo por mil pedidos na capacidade, C2 / C1b")
     ax.set_ylim(-0.6, len(cs) - 0.2)

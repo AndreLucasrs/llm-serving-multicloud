@@ -57,18 +57,18 @@ primárias; o resto é exploratório.
 A conta AWS do projeto só permite a região us-east-2 (Ohio), então a variação de distância
 é feita com o segundo provedor.
 
+**Como foi executado** (03 a 05/12/2026):
+
 | ID | O que muda | Réplicas | Cliente |
 |---|---|---|---|
-| C0 | orçamento 4096 (baseline) | 1× L4 AWS us-east-2 | AWS us-east-2 |
-| C1 | orçamento 512 | 1× L4 AWS us-east-2 | AWS us-east-2 |
-| C0L / C1L | C0 e C1 com prompts longos (~2048 tokens) | mesma réplica | AWS us-east-2 |
-| C1b | controle: 2 réplicas locais | 2× L4 AWS us-east-2, proxy round-robin | AWS us-east-2 |
-| C2 | outro provedor, perto | L4 AWS us-east-2 + L4 GCP us-east4 | AWS us-east-2 |
-| C3 | outro provedor, longe | L4 AWS us-east-2 + L4 GCP us-west1 | AWS us-east-2 |
-| C4 | spot posicionada pelo SkyServe | 1 sob demanda + 1 spot | AWS us-east-2 |
-| C5a/b | estudo de caso: GPU nacional × réplica nos EUA | L4 AWS us-east-2 × L40 Magalu Cloud BR-SE1 | GCP São Paulo |
+| C0L / C1L | orçamento 4096 / 512, prompts longos (~2048 tokens) | 1× L4 GCP us-east4 (spot), mesma VM | GCP us-east4 |
+| C1b | controle: 2 réplicas locais | 2× g6.xlarge AWS us-east-2, proxy round-robin | AWS us-east-2 |
+| C2 | outro provedor, perto | g6.2xlarge AWS us-east-2 + L4 GCP us-east4 (spot) | AWS us-east-2 |
+| C3 | outro provedor, longe | g6.2xlarge AWS us-east-2 + L4 GCP us-west4 (spot) | AWS us-east-2 |
 
-O C5 muda provedor, GPU e região ao mesmo tempo; entra como estudo de caso descritivo.
+**Planejado e não executado:** C0/C1 (ShareGPT, uma réplica), C4 (spot posicionada pelo
+SkyServe) e C5 (GPU nacional na Magalu Cloud). O plano original (C3 em us-west1, H-lote na
+AWS) está em `docs/PREREGISTRO.md`; cada diferença, com o motivo, em `docs/DESVIOS.md`.
 
 ## Pilha
 

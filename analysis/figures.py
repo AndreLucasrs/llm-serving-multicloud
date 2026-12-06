@@ -43,6 +43,13 @@ plt.rcParams.update({
     "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6, "axes.axisbelow": True,
     "lines.linewidth": 2, "savefig.bbox": "tight", "savefig.dpi": 200, "pdf.fonttype": 42,
 })
+# vírgula decimal nos eixos, como no texto em português
+try:
+    import locale
+    locale.setlocale(locale.LC_NUMERIC, "pt_BR.UTF-8")
+    plt.rcParams["axes.formatter.use_locale"] = True
+except locale.Error:
+    pass
 COL_W = 3.5  # largura de uma coluna IEEE em polegadas
 
 

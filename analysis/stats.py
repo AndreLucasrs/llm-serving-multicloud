@@ -38,7 +38,7 @@ METRICS = ["ttft_mean_ms", "ttft_p50_ms", "ttft_p99_ms", "itl_p50_ms", "itl_p99_
 
 # (A, B, decisão, tipo, métricas) — desenho de 29/11/2026 (AWS só em us-east-2):
 #   C1b = 2 L4 AWS us-east-2 (controle local); C2 = AWS us-east-2 + GCP us-east4 (outro provedor, perto);
-#   C3 = AWS us-east-2 + GCP us-west1 (outro provedor, longe). C2->C3 muda só a distância;
+#   C3 = AWS us-east-2 + GCP us-west1 (outro provedor, longe; executado em us-west4, D9). C2->C3 muda só a distância;
 #   C1b->C2 muda só o provedor da 2ª réplica (a distância fica pequena).
 COMPARISONS = [
     ("C0", "C1", "Montagem do lote (ShareGPT)", "Escalonamento", ["itl_p99_ms", "ttft_p50_ms", "goodput_req_per_s"]),
@@ -168,12 +168,16 @@ def summarize(runs: pd.DataFrame) -> pd.DataFrame:
 def run_meets_sarathi(runs: pd.DataFrame, slo_tbt_ms, max_ttft_p50_ms: float = 2000.0) -> pd.Series:
     """Critério do Sarathi-Serve (§5.1, p.10 do arXiv v3): a execução cumpre o SLO se o P99 do
     TBT (= nosso ITL P99) <= SLO_TBT, e a carga é sustentável se o atraso mediano de
-    escalonamento <= 2 s. Com --enable-per-request-metrics usamos a fila medida no servidor
+    escalonamento <= 2 s; e no máximo 1% dos pedidos falha (mesmo critério de bench/probe_check.py).
+    Com --enable-per-request-metrics usamos a fila medida no servidor
     (server_queue P50); sem ela, o TTFT P50 do cliente, que é uma aproximação conservadora."""
     delay = runs["ttft_p50_ms"]
     if "server_queue_p50_ms" in runs:  # atraso de escalonamento medido no servidor, quando houver
         delay = runs["server_queue_p50_ms"].where(runs["server_queue_p50_ms"].notna(), runs["ttft_p50_ms"])
-    return (runs["itl_p99_ms"] <= slo_tbt_ms) & (delay <= max_ttft_p50_ms)
+    ok = (runs["itl_p99_ms"] <= slo_tbt_ms) & (delay <= max_ttft_p50_ms)
+    if "failure_rate" in runs:
+        ok &= runs["failure_rate"].fillna(0) <= 0.01
+    return ok
 
 
 def load_bisect(results_dir: str | Path) -> pd.DataFrame:
@@ -218,8 +222,11 @@ def capacity(runs: pd.DataFrame, target: float = SLO_ATTAINMENT_TARGET, mode: st
     per_rep = []
     for (scen, rep), g in runs.groupby(["scenario", "rep"]):
         ok = g[g["_meets"]]
-        per_rep.append({"scenario": scen, "rep": rep, "capacity_req_s": ok["rate"].max() if not ok.empty else 0.0})
-    per_rep = pd.DataFrame(per_rep, columns=["scenario", "rep", "capacity_req_s"])
+        cap = ok["rate"].max() if not ok.empty else 0.0
+        # censurada: cumpriu o SLO na maior taxa testada, então a capacidade é só um piso
+        cens = "sim" if cap > 0 and cap >= g["rate"].max() else "nao"
+        per_rep.append({"scenario": scen, "rep": rep, "capacity_req_s": cap, "censored": cens})
+    per_rep = pd.DataFrame(per_rep, columns=["scenario", "rep", "capacity_req_s", "censored"])
     per_rep["method"] = "grade"
     if mode == "sarathi" and bisect is not None and not bisect.empty:
         per_rep = per_rep[~per_rep["scenario"].isin(set(bisect["scenario"]))]

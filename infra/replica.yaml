@@ -2,7 +2,7 @@
 #   sky launch -c r-use2 infra/replica.yaml --infra aws/us-east-2 \
 #       --env MAX_NUM_BATCHED_TOKENS=512 --secret VLLM_API_KEY -y
 #   sky launch -c r-gcp-e4 infra/replica.yaml --infra gcp/us-east4 --secret VLLM_API_KEY -y   (C2)
-#   sky launch -c r-gcp-w1 infra/replica.yaml --infra gcp/us-west1 --secret VLLM_API_KEY -y   (C3)
+#   sky launch -c r-gcp-w4 infra/replica.yaml --infra gcp/us-west4 --secret VLLM_API_KEY -y   (C3; plano: us-west1, D9)
 # AWS: a conta só permite us-east-2 (nova experiência da AWS).
 # (SkyPilot < 0.9: use --cloud aws --region us-east-2 em vez de --infra.)
 # Endpoint: sky status --endpoint 8000 r-use2
