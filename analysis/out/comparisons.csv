@@ -1,0 +1,38 @@
+A,B,decision,type,level,metric,mean_A,mean_B,effect_pct,U,p_value,n_A,n_B,significant_0.05
+C0L,C1L,Montagem do lote (prompts longos),Escalonamento,high,itl_p99_ms,470.7336567958828,98.21421426720917,-79.13592689851018,25.0,0.007936507936507936,5,5,True
+C0L,C1L,Montagem do lote (prompts longos),Escalonamento,high,ttft_mean_ms,509.51805598626214,718.8926087716187,41.09266596648379,0.0,0.007936507936507936,5,5,True
+C0L,C1L,Montagem do lote (prompts longos),Escalonamento,high,goodput_req_per_s,1.7646169050868612,1.7107432770520017,-3.0529928552513583,25.0,0.007936507936507936,5,5,True
+C0L,C1L,Montagem do lote (prompts longos),Escalonamento,low,itl_p99_ms,254.51618884416612,81.58546774793285,-67.94488078796213,25.0,0.007936507936507936,5,5,True
+C0L,C1L,Montagem do lote (prompts longos),Escalonamento,low,ttft_mean_ms,340.66989478649987,407.7099057656027,19.678877413314506,0.0,0.007936507936507936,5,5,True
+C0L,C1L,Montagem do lote (prompts longos),Escalonamento,low,goodput_req_per_s,0.5971003524966894,0.5972949339304895,0.03258772716956532,15.0,0.6904761904761905,5,5,False
+C0L,C1L,Montagem do lote (prompts longos),Escalonamento,mid,itl_p99_ms,283.9416157792166,87.42657987235725,-69.20966317937093,25.0,0.007936507936507936,5,5,True
+C0L,C1L,Montagem do lote (prompts longos),Escalonamento,mid,ttft_mean_ms,403.94783244041264,502.92322478163976,24.502023378433954,0.0,0.007936507936507936,5,5,True
+C0L,C1L,Montagem do lote (prompts longos),Escalonamento,mid,goodput_req_per_s,1.1887115601590494,1.1852253775256707,-0.29327405825112796,19.0,0.2222222222222222,5,5,False
+C1b,C2,Provedor da 2ª réplica (perto),Configuração,high,ttft_p50_ms,88.02413879994901,100.10213769983238,13.721234952758623,0.0,0.007936507936507936,5,5,True
+C1b,C2,Provedor da 2ª réplica (perto),Configuração,high,ttft_p99_ms,189.53142861405078,212.27176234612847,11.998186210258876,0.0,0.007936507936507936,5,5,True
+C1b,C2,Provedor da 2ª réplica (perto),Configuração,high,usd_per_1k_req,0.1194878754808159,0.12500651822588,4.6185796867315885,6.0,0.2222222222222222,5,5,False
+C1b,C2,Provedor da 2ª réplica (perto),Configuração,low,ttft_p50_ms,82.6996911999288,95.79463089976343,15.834327202234967,0.0,0.007936507936507936,5,5,True
+C1b,C2,Provedor da 2ª réplica (perto),Configuração,low,ttft_p99_ms,178.74842908801747,204.85519655998723,14.60531295584955,0.0,0.007936507936507936,5,5,True
+C1b,C2,Provedor da 2ª réplica (perto),Configuração,low,usd_per_1k_req,0.3140393341288509,0.328404970391267,4.57447036125795,0.0,0.007936507936507936,5,5,True
+C1b,C2,Provedor da 2ª réplica (perto),Configuração,mid,ttft_p50_ms,84.80534889991986,97.78117459991336,15.30071613207614,0.0,0.007936507936507936,5,5,True
+C1b,C2,Provedor da 2ª réplica (perto),Configuração,mid,ttft_p99_ms,183.76832384578026,207.84299399149313,13.100554895367338,0.0,0.007936507936507936,5,5,True
+C1b,C2,Provedor da 2ª réplica (perto),Configuração,mid,usd_per_1k_req,0.1676797839659449,0.17531327170459876,4.552419831483196,6.0,0.2222222222222222,5,5,False
+C1b,C2,Provedor da 2ª réplica (perto),Configuração,over,ttft_p50_ms,98.34651559995109,111.2767075002921,13.147585170111961,0.0,0.007936507936507936,5,5,True
+C1b,C2,Provedor da 2ª réplica (perto),Configuração,over,ttft_p99_ms,208.6894721839903,238.94557194857765,14.498143796114537,0.0,0.007936507936507936,5,5,True
+C1b,C2,Provedor da 2ª réplica (perto),Configuração,over,usd_per_1k_req,0.07845160360410763,0.08202363812705968,4.55316954510923,7.0,0.30952380952380953,5,5,False
+C2,C3,Distância da 2ª réplica (mesmo par de provedores),Escalonamento,high,ttft_mean_ms,111.14408116279301,134.76022529201947,21.2482247206991,0.0,0.007936507936507936,5,5,True
+C2,C3,Distância da 2ª réplica (mesmo par de provedores),Escalonamento,high,ttft_p50_ms,100.10213769983238,132.848163799963,32.7126141884435,0.0,0.007936507936507936,5,5,True
+C2,C3,Distância da 2ª réplica (mesmo par de provedores),Escalonamento,high,ttft_p99_ms,212.27176234612847,274.0246134840371,29.091411149267692,0.0,0.007936507936507936,5,5,True
+C2,C3,Distância da 2ª réplica (mesmo par de provedores),Escalonamento,high,net_overhead_p50_ms,30.335722400104714,57.89688049999313,90.85380508292519,0.0,0.007936507936507936,5,5,True
+C2,C3,Distância da 2ª réplica (mesmo par de provedores),Escalonamento,low,ttft_mean_ms,104.32489856330831,128.16777788079787,22.854447639861156,0.0,0.007936507936507936,5,5,True
+C2,C3,Distância da 2ª réplica (mesmo par de provedores),Escalonamento,low,ttft_p50_ms,95.79463089976343,127.30324859998063,32.89184101892605,0.0,0.007936507936507936,5,5,True
+C2,C3,Distância da 2ª réplica (mesmo par de provedores),Escalonamento,low,ttft_p99_ms,204.85519655998723,266.3455343779764,30.016489135037922,0.0,0.007936507936507936,5,5,True
+C2,C3,Distância da 2ª réplica (mesmo par de provedores),Escalonamento,low,net_overhead_p50_ms,29.159027400294235,53.38844800002107,83.09406300527824,0.0,0.007936507936507936,5,5,True
+C2,C3,Distância da 2ª réplica (mesmo par de provedores),Escalonamento,mid,ttft_mean_ms,108.05236875956616,130.36536332618962,20.650166972529263,0.0,0.007936507936507936,5,5,True
+C2,C3,Distância da 2ª réplica (mesmo par de provedores),Escalonamento,mid,ttft_p50_ms,97.78117459991336,130.31413210005667,33.2711870493036,0.0,0.007936507936507936,5,5,True
+C2,C3,Distância da 2ª réplica (mesmo par de provedores),Escalonamento,mid,ttft_p99_ms,207.84299399149313,261.8720118200781,25.99511140163635,0.0,0.007936507936507936,5,5,True
+C2,C3,Distância da 2ª réplica (mesmo par de provedores),Escalonamento,mid,net_overhead_p50_ms,29.72188390028805,52.83997789983914,77.78138854558625,0.0,0.007936507936507936,5,5,True
+C2,C3,Distância da 2ª réplica (mesmo par de provedores),Escalonamento,over,ttft_mean_ms,122.84822974160197,148.34255244800616,20.75269848009105,0.0,0.007936507936507936,5,5,True
+C2,C3,Distância da 2ª réplica (mesmo par de provedores),Escalonamento,over,ttft_p50_ms,111.2767075002921,143.88475839996318,29.303572717215303,0.0,0.007936507936507936,5,5,True
+C2,C3,Distância da 2ª réplica (mesmo par de provedores),Escalonamento,over,ttft_p99_ms,238.94557194857765,309.67711685996073,29.601529894265997,0.0,0.007936507936507936,5,5,True
+C2,C3,Distância da 2ª réplica (mesmo par de provedores),Escalonamento,over,net_overhead_p50_ms,33.45403439984693,64.59009360007713,93.07116393822042,0.0,0.007936507936507936,5,5,True

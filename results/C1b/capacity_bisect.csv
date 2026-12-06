@@ -1,0 +1,6 @@
+scenario,rep,capacity_rps,lo,hi,probes,censored,monotonic,tol,bis_prompts
+C1b,rep1,14.24,14.24,14.87,7,nao,sim,0.05,300
+C1b,rep2,14.87,14.87,15.53,4,nao,sim,0.05,300
+C1b,rep3,14.87,14.87,15.53,4,nao,sim,0.05,300
+C1b,rep4,14.87,14.87,15.53,4,nao,sim,0.05,300
+C1b,rep5,14.87,14.87,15.53,4,nao,sim,0.05,300

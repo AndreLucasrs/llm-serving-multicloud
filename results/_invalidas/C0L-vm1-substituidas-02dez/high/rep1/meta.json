@@ -1,0 +1,6 @@
+{"scenario": "C0L", "level": "high", "rate": 1.8, "rep": "rep1", "num_prompts": 500,
+ "seed": 43, "client": "vllm", "model": "Qwen/Qwen2.5-3B-Instruct", "base_url": "http://136.69.203.12:8000",
+ "dataset": "random", "random_input_len": 2048,
+ "t_start": 1796218791.506, "t_end": 1796219091.012, "status": "ok", "host": "client-hl-04245a36-head-a1ruquya-compute",
+ "git_commit": "6f4ea41",
+ "slo_ttft_ms": 1686, "slo_tpot_ms": 133}

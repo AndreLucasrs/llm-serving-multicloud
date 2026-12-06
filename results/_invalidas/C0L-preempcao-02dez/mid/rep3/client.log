@@ -1,0 +1,432 @@
+W1202 14:26:51.786000 9662 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1202 14:26:51.787000 9662 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1202 14:26:51.787000 9662 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+FlashInfer kernels are disabled: flashinfer-cubin is not installed and nvcc (CUDA_HOME, CUDA_PATH, PATH or /usr/local/cuda) or ninja (PATH) is missing. Set CUDA_HOME to a CUDA toolkit and put ninja on PATH, or run `vllm download-kernels`.
+Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+Namespace(subparser='bench', bench_type='serve', dispatch_function=<function BenchmarkServingSubcommand.cmd at 0x78d3a8a860c0>, trust_remote_code=False, seed=45, num_prompts=500, dataset_name='random', no_stream=False, dataset_path=None, no_oversample=False, skip_chat_template=False, enable_multimodal_chat=False, disable_shuffle=False, custom_output_len=256, custom_ensure_client_side_data=False, spec_bench_output_len=256, spec_bench_category=None, sharegpt_output_len=None, timed_trace_chunk_hash_size=16, timed_trace_sec_multiplier=1, timed_trace_label_timestamp='timestamp', timed_trace_label_input_length='input_length', timed_trace_label_output_length='output_length', timed_trace_label_hash_ids='hash_ids', blazedit_min_distance=0.0, blazedit_max_distance=1.0, asr_max_audio_len_sec=inf, asr_min_audio_len_sec=0.0, random_input_len=2048, random_output_len=128, random_range_ratio='0.1', random_prefix_len=0, random_batch_size=1, no_reranker=False, random_mm_base_items_per_request=1, random_mm_num_mm_items_range_ratio=0.0, random_mm_limit_mm_per_prompt={'image': 255, 'video': 1}, random_mm_bucket_config={(256, 256, 1): 0.5, (720, 1280, 1): 0.5, (720, 1280, 16): 0.0}, hf_subset=None, hf_split=None, hf_name=None, hf_output_len=None, bfcl_categories=None, prefix_repetition_prefix_len=256, prefix_repetition_suffix_len=256, prefix_repetition_num_prefixes=10, prefix_repetition_output_len=128, speed_bench_dataset_subset='qualitative', speed_bench_output_len=4096, speed_bench_category=None, label=None, backend='vllm', base_url='http://136.69.203.12:8000', host='127.0.0.1', port=8000, endpoint='/v1/completions', header=None, max_concurrency=None, model='Qwen/Qwen2.5-3B-Instruct', input_len=None, output_len=None, tokenizer=None, tokenizer_mode='auto', use_beam_search=False, logprobs=None, request_rate=1.2, burstiness=1.0, probe_request_rate=0.0, disable_tqdm=False, num_warmups=0, profile=False, save_result=True, save_detailed=True, append_result=False, metadata=None, result_dir='/home/gcpuser/sky_workdir/results/C0L/mid/rep3', result_filename='bench.json', ignore_eos=True, self_timed=None, percentile_metrics='ttft,tpot,itl,e2el', metric_percentiles='50,90,99', goodput=['ttft:1686', 'tpot:133'], request_id_prefix='bench-5cc54361-', top_p=None, top_k=None, min_p=None, temperature=None, frequency_penalty=None, presence_penalty=None, repetition_penalty=None, served_model_name=None, lora_modules=None, lora_assignment='random', ramp_up_strategy=None, ramp_up_start_rps=None, ramp_up_end_rps=None, ready_check_timeout_sec=0, chat_template_kwargs=None, extra_body=None, skip_tokenizer_init=False, insecure=False, plot_timeline=False, timeline_itl_thresholds='25,50', plot_dataset_stats=False, log_config_file=None, logging_config=LoggingConfig(log_level='INFO', formatter='text', configure_logging=True, pylogging_config_file=None))
+Fetching 10 files:   0%|          | 0/10 [00:00<?, ?it/s]Fetching 10 files: 100%|██████████| 10/10 [00:00<00:00, 2054.22it/s]
+(MainProcess pid=9662) INFO 12-02 14:26:58 [utils.py:88] Sampling input_len from [1843, 2253] and output_len from [115, 141]
+WARNING: vllm bench serve no longer sets temperature==0 (greedy) in requests by default. The default will be determined on the server side and can be model/API specific. For the old behavior, include --temperature=0.
+Starting initial single prompt test run...
+Skipping endpoint ready check.
+Starting main benchmark run...
+Traffic request rate: 1.2
+Burstiness factor: 1.0 (Poisson process)
+Maximum request concurrency: None
+  0%|          | 0/500 [00:00<?, ?it/s]  0%|          | 1/500 [00:10<1:25:58, 10.34s/it]  1%|          | 3/500 [00:10<22:39,  2.74s/it]    1%|          | 6/500 [00:10<09:28,  1.15s/it]  2%|▏         | 9/500 [00:11<05:13,  1.56it/s]  2%|▏         | 11/500 [00:12<05:45,  1.42it/s]  2%|▏         | 12/500 [00:13<05:22,  1.51it/s]  3%|▎         | 13/500 [00:17<11:55,  1.47s/it]  3%|▎         | 15/500 [00:18<09:01,  1.12s/it]  3%|▎         | 16/500 [00:19<07:41,  1.05it/s]  3%|▎         | 17/500 [00:23<14:07,  1.75s/it]  4%|▎         | 18/500 [00:24<12:46,  1.59s/it]  4%|▍         | 19/500 [00:25<11:27,  1.43s/it]  4%|▍         | 21/500 [00:25<06:47,  1.18it/s]  5%|▍         | 23/500 [00:26<04:48,  1.65it/s]  5%|▌         | 26/500 [00:26<02:57,  2.67it/s]  5%|▌         | 27/500 [00:28<04:24,  1.79it/s]  6%|▌         | 28/500 [00:28<03:58,  1.98it/s]  6%|▌         | 29/500 [00:31<08:45,  1.12s/it]  6%|▌         | 30/500 [00:31<07:13,  1.08it/s]  6%|▌         | 31/500 [00:32<07:00,  1.11it/s]  7%|▋         | 33/500 [00:32<04:22,  1.78it/s]  7%|▋         | 35/500 [00:34<05:32,  1.40it/s]  7%|▋         | 36/500 [00:35<05:05,  1.52it/s]  7%|▋         | 37/500 [00:35<04:13,  1.83it/s]  8%|▊         | 39/500 [00:36<03:54,  1.97it/s]  8%|▊         | 41/500 [00:36<02:42,  2.82it/s]  9%|▊         | 43/500 [00:38<04:05,  1.86it/s]  9%|▉         | 44/500 [00:39<04:59,  1.52it/s]  9%|▉         | 45/500 [00:39<04:16,  1.77it/s]  9%|▉         | 46/500 [00:40<04:38,  1.63it/s]  9%|▉         | 47/500 [00:41<05:53,  1.28it/s] 10%|▉         | 48/500 [00:42<06:17,  1.20it/s] 10%|▉         | 49/500 [00:43<06:27,  1.16it/s] 10%|█         | 52/500 [00:44<03:27,  2.15it/s] 11%|█         | 53/500 [00:45<05:00,  1.49it/s] 11%|█         | 54/500 [00:45<04:26,  1.68it/s] 11%|█         | 55/500 [00:46<04:04,  1.82it/s] 11%|█         | 56/500 [00:46<03:22,  2.19it/s] 11%|█▏        | 57/500 [00:52<15:03,  2.04s/it] 12%|█▏        | 58/500 [00:53<11:40,  1.59s/it] 12%|█▏        | 59/500 [00:53<08:39,  1.18s/it] 12%|█▏        | 60/500 [00:53<06:43,  1.09it/s] 12%|█▏        | 61/500 [00:53<05:27,  1.34it/s] 12%|█▏        | 62/500 [00:54<04:09,  1.75it/s] 13%|█▎        | 64/500 [00:54<02:52,  2.53it/s] 13%|█▎        | 65/500 [00:55<03:47,  1.91it/s] 13%|█▎        | 66/500 [00:55<03:22,  2.14it/s] 13%|█▎        | 67/500 [00:55<02:43,  2.64it/s] 14%|█▍        | 69/500 [00:56<01:57,  3.66it/s] 14%|█▍        | 70/500 [00:56<01:40,  4.27it/s] 14%|█▍        | 72/500 [00:59<06:06,  1.17it/s] 15%|█▍        | 73/500 [01:01<07:18,  1.03s/it] 15%|█▍        | 74/500 [01:02<07:39,  1.08s/it] 15%|█▌        | 75/500 [01:03<06:47,  1.04it/s] 15%|█▌        | 76/500 [01:03<05:52,  1.20it/s] 15%|█▌        | 77/500 [01:05<08:37,  1.22s/it] 16%|█▌        | 78/500 [01:06<07:25,  1.05s/it] 16%|█▌        | 81/500 [01:07<04:03,  1.72it/s] 17%|█▋        | 83/500 [01:07<03:31,  1.98it/s] 17%|█▋        | 84/500 [01:08<04:06,  1.69it/s] 17%|█▋        | 85/500 [01:12<08:19,  1.20s/it] 17%|█▋        | 86/500 [01:13<09:14,  1.34s/it] 17%|█▋        | 87/500 [01:16<12:06,  1.76s/it] 18%|█▊        | 88/500 [01:17<09:50,  1.43s/it] 18%|█▊        | 90/500 [01:19<09:05,  1.33s/it] 18%|█▊        | 91/500 [01:20<08:09,  1.20s/it] 18%|█▊        | 92/500 [01:20<06:16,  1.08it/s] 19%|█▉        | 94/500 [01:21<05:20,  1.27it/s] 19%|█▉        | 95/500 [01:22<04:15,  1.58it/s] 19%|█▉        | 96/500 [01:26<11:11,  1.66s/it] 19%|█▉        | 97/500 [01:29<12:02,  1.79s/it] 20%|█▉        | 99/500 [01:29<08:08,  1.22s/it] 20%|██        | 100/500 [01:31<08:00,  1.20s/it] 20%|██        | 102/500 [01:31<04:59,  1.33it/s] 21%|██        | 103/500 [01:31<04:09,  1.59it/s] 21%|██        | 104/500 [01:31<03:40,  1.80it/s] 21%|██        | 105/500 [01:32<04:08,  1.59it/s] 21%|██        | 106/500 [01:33<04:01,  1.63it/s] 21%|██▏       | 107/500 [01:39<15:15,  2.33s/it] 22%|██▏       | 108/500 [01:40<11:09,  1.71s/it] 22%|██▏       | 109/500 [01:40<08:11,  1.26s/it] 22%|██▏       | 111/500 [01:43<08:29,  1.31s/it] 22%|██▏       | 112/500 [01:43<07:41,  1.19s/it] 23%|██▎       | 115/500 [01:43<03:51,  1.66it/s] 23%|██▎       | 116/500 [01:44<03:31,  1.82it/s] 24%|██▍       | 120/500 [01:44<01:56,  3.25it/s] 25%|██▍       | 123/500 [01:44<01:19,  4.76it/s] 25%|██▌       | 125/500 [01:44<01:06,  5.61it/s] 25%|██▌       | 127/500 [01:48<03:27,  1.80it/s] 26%|██▌       | 129/500 [01:48<02:43,  2.27it/s] 26%|██▌       | 131/500 [01:52<05:42,  1.08it/s] 26%|██▋       | 132/500 [01:53<05:44,  1.07it/s] 27%|██▋       | 133/500 [01:54<05:55,  1.03it/s] 27%|██▋       | 134/500 [01:56<07:00,  1.15s/it] 27%|██▋       | 135/500 [01:56<05:45,  1.06it/s] 27%|██▋       | 136/500 [01:57<04:30,  1.34it/s] 28%|██▊       | 138/500 [01:57<02:53,  2.09it/s] 28%|██▊       | 139/500 [01:57<02:22,  2.53it/s] 28%|██▊       | 140/500 [01:57<02:16,  2.64it/s] 28%|██▊       | 141/500 [01:57<02:08,  2.80it/s] 28%|██▊       | 142/500 [01:58<02:35,  2.30it/s] 29%|██▊       | 143/500 [02:01<06:29,  1.09s/it] 29%|██▉       | 144/500 [02:04<10:27,  1.76s/it] 29%|██▉       | 145/500 [02:05<08:44,  1.48s/it] 29%|██▉       | 146/500 [02:05<06:25,  1.09s/it] 29%|██▉       | 147/500 [02:06<06:04,  1.03s/it] 30%|██▉       | 148/500 [02:06<04:28,  1.31it/s] 30%|██▉       | 149/500 [02:06<03:26,  1.70it/s] 30%|███       | 151/500 [02:07<02:34,  2.26it/s] 30%|███       | 152/500 [02:08<02:51,  2.03it/s] 31%|███       | 153/500 [02:08<02:21,  2.45it/s] 31%|███       | 154/500 [02:10<04:46,  1.21it/s] 31%|███       | 155/500 [02:10<04:04,  1.41it/s] 32%|███▏      | 158/500 [02:11<02:22,  2.40it/s] 32%|███▏      | 159/500 [02:12<03:25,  1.66it/s] 32%|███▏      | 161/500 [02:14<03:51,  1.47it/s] 33%|███▎      | 163/500 [02:14<02:49,  1.98it/s] 33%|███▎      | 165/500 [02:14<02:09,  2.58it/s] 33%|███▎      | 166/500 [02:18<05:12,  1.07it/s] 33%|███▎      | 167/500 [02:18<04:12,  1.32it/s] 34%|███▎      | 168/500 [02:20<06:27,  1.17s/it] 34%|███▍      | 169/500 [02:20<05:13,  1.06it/s] 34%|███▍      | 170/500 [02:21<04:26,  1.24it/s] 34%|███▍      | 171/500 [02:21<03:22,  1.62it/s] 34%|███▍      | 172/500 [02:22<03:42,  1.47it/s] 35%|███▍      | 173/500 [02:23<05:11,  1.05it/s] 35%|███▌      | 175/500 [02:27<06:45,  1.25s/it] 35%|███▌      | 176/500 [02:27<05:30,  1.02s/it] 35%|███▌      | 177/500 [02:27<04:18,  1.25it/s] 36%|███▌      | 178/500 [02:28<03:57,  1.35it/s] 36%|███▌      | 179/500 [02:30<05:30,  1.03s/it] 36%|███▌      | 180/500 [02:31<05:30,  1.03s/it] 36%|███▌      | 181/500 [02:34<09:29,  1.78s/it] 36%|███▋      | 182/500 [02:34<07:04,  1.34s/it] 37%|███▋      | 183/500 [02:35<05:36,  1.06s/it] 37%|███▋      | 185/500 [02:37<05:02,  1.04it/s] 37%|███▋      | 186/500 [02:41<09:34,  1.83s/it] 37%|███▋      | 187/500 [02:41<07:13,  1.38s/it] 38%|███▊      | 188/500 [02:42<06:39,  1.28s/it] 38%|███▊      | 189/500 [02:43<05:27,  1.05s/it] 38%|███▊      | 190/500 [02:45<07:22,  1.43s/it] 38%|███▊      | 192/500 [02:45<04:10,  1.23it/s] 39%|███▊      | 193/500 [02:45<03:23,  1.51it/s] 39%|███▉      | 194/500 [02:45<02:47,  1.82it/s] 39%|███▉      | 195/500 [02:47<03:36,  1.41it/s] 39%|███▉      | 196/500 [02:47<03:07,  1.62it/s] 39%|███▉      | 197/500 [02:47<02:53,  1.75it/s] 40%|███▉      | 198/500 [02:51<07:40,  1.52s/it] 40%|███▉      | 199/500 [02:52<06:04,  1.21s/it] 40%|████      | 200/500 [02:53<06:25,  1.29s/it] 40%|████      | 201/500 [02:54<06:01,  1.21s/it] 40%|████      | 202/500 [02:54<04:27,  1.11it/s] 41%|████      | 203/500 [02:55<04:01,  1.23it/s] 41%|████      | 204/500 [02:58<07:46,  1.58s/it] 41%|████      | 205/500 [03:00<08:22,  1.70s/it] 41%|████      | 206/500 [03:01<07:01,  1.43s/it] 41%|████▏     | 207/500 [03:02<06:40,  1.37s/it] 42%|████▏     | 208/500 [03:03<05:37,  1.16s/it] 42%|████▏     | 209/500 [03:05<06:18,  1.30s/it] 42%|████▏     | 210/500 [03:07<07:12,  1.49s/it] 42%|████▏     | 211/500 [03:07<06:03,  1.26s/it] 42%|████▏     | 212/500 [03:08<04:31,  1.06it/s] 43%|████▎     | 214/500 [03:08<02:37,  1.81it/s] 43%|████▎     | 216/500 [03:08<01:59,  2.38it/s] 43%|████▎     | 217/500 [03:09<02:25,  1.95it/s] 44%|████▎     | 218/500 [03:10<03:13,  1.46it/s] 44%|████▍     | 219/500 [03:12<04:45,  1.02s/it] 44%|████▍     | 220/500 [03:12<03:37,  1.29it/s] 45%|████▍     | 224/500 [03:13<01:57,  2.35it/s] 45%|████▌     | 225/500 [03:14<01:53,  2.43it/s] 45%|████▌     | 226/500 [05:34<2:11:37, 28.82s/it] 46%|████▌     | 231/500 [05:38<55:01, 12.27s/it]   47%|████▋     | 235/500 [05:43<34:10,  7.74s/it] 48%|████▊     | 239/500 [05:47<22:59,  5.28s/it] 49%|████▊     | 243/500 [05:51<16:22,  3.82s/it] 49%|████▉     | 247/500 [05:55<12:14,  2.90s/it] 51%|█████     | 253/500 [05:59<08:10,  1.98s/it] 52%|█████▏    | 259/500 [06:03<06:01,  1.50s/it] 53%|█████▎    | 266/500 [06:07<04:29,  1.15s/it] 54%|█████▍    | 270/500 [06:11<04:17,  1.12s/it] 55%|█████▌    | 276/500 [06:15<03:37,  1.03it/s] 56%|█████▋    | 282/500 [06:19<03:11,  1.14it/s] 58%|█████▊    | 288/500 [06:24<02:53,  1.22it/s] 58%|█████▊    | 292/500 [06:28<02:59,  1.16it/s] 60%|█████▉    | 298/500 [06:32<02:42,  1.24it/s] 61%|██████    | 303/500 [06:36<02:39,  1.24it/s] 62%|██████▏   | 309/500 [06:40<02:26,  1.30it/s] 63%|██████▎   | 316/500 [06:44<02:09,  1.42it/s] 64%|██████▍   | 321/500 [06:48<02:11,  1.36it/s] 65%|██████▌   | 327/500 [06:52<02:04,  1.39it/s] 66%|██████▌   | 328/500 [06:56<02:43,  1.05it/s] 66%|██████▋   | 332/500 [07:00<02:43,  1.03it/s] 67%|██████▋   | 336/500 [07:05<02:41,  1.01it/s] 68%|██████▊   | 341/500 [07:09<02:27,  1.08it/s] 71%|███████   | 353/500 [07:13<01:30,  1.63it/s] 72%|███████▏  | 360/500 [07:17<01:24,  1.65it/s] 73%|███████▎  | 364/500 [07:21<01:33,  1.45it/s] 73%|███████▎  | 367/500 [07:25<01:47,  1.24it/s] 74%|███████▍  | 370/500 [07:29<01:59,  1.08it/s] 75%|███████▍  | 374/500 [07:33<01:59,  1.05it/s] 76%|███████▌  | 380/500 [07:37<01:42,  1.18it/s] 76%|███████▋  | 382/500 [07:41<02:01,  1.03s/it] 78%|███████▊  | 388/500 [07:45<01:40,  1.12it/s] 78%|███████▊  | 390/500 [07:50<01:58,  1.08s/it] 79%|███████▉  | 396/500 [07:54<01:35,  1.09it/s] 80%|███████▉  | 398/500 [07:58<01:52,  1.10s/it] 80%|████████  | 400/500 [08:02<02:07,  1.28s/it] 81%|████████  | 404/500 [08:06<01:54,  1.19s/it] 83%|████████▎ | 414/500 [08:10<01:05,  1.32it/s] 84%|████████▍ | 421/500 [08:14<00:54,  1.44it/s] 85%|████████▌ | 427/500 [08:18<00:50,  1.45it/s] 87%|████████▋ | 434/500 [08:22<00:43,  1.52it/s] 88%|████████▊ | 438/500 [08:26<00:45,  1.36it/s] 89%|████████▉ | 447/500 [08:31<00:32,  1.61it/s] 90%|█████████ | 450/500 [08:35<00:37,  1.35it/s] 91%|█████████▏| 457/500 [08:39<00:29,  1.46it/s] 92%|█████████▏| 460/500 [08:43<00:32,  1.24it/s] 93%|█████████▎| 467/500 [08:47<00:23,  1.38it/s] 94%|█████████▍| 470/500 [08:51<00:25,  1.19it/s] 95%|█████████▍| 474/500 [08:55<00:23,  1.12it/s] 97%|█████████▋| 484/500 [08:59<00:10,  1.52it/s] 97%|█████████▋| 487/500 [09:03<00:10,  1.28it/s] 99%|█████████▉| 496/500 [09:07<00:02,  1.56it/s]100%|██████████| 500/500 [09:11<00:00,  1.38it/s]100%|██████████| 500/500 [09:11<00:00,  1.10s/it]
+Failed requests during benchmark run detected (capping to 10):
+Error 0: Traceback (most recent call last):
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/client_proto.py", line 145, in connection_lost
+    uncompleted = self._parser.feed_eof()
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "aiohttp/_http_parser.pyx", line 620, in aiohttp._http_parser.HttpParser.feed_eof
+aiohttp.http_exceptions.TransferEncodingError: 400, message:
+  Not enough data to satisfy transfer length header.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/vllm/benchmarks/lib/endpoint_request_func.py", line 257, in async_request_openai_completions
+    async for chunk_bytes in response.content.iter_any():
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/streams.py", line 46, in __anext__
+    rv = await self.read_func()
+         ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/streams.py", line 471, in readany
+    await self._wait("readany")
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/streams.py", line 365, in _wait
+    await waiter
+aiohttp.client_exceptions.ClientPayloadError: Response payload is not completed: <TransferEncodingError: 400, message='Not enough data to satisfy transfer length header.'>
+
+Error 1: Traceback (most recent call last):
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/client_proto.py", line 145, in connection_lost
+    uncompleted = self._parser.feed_eof()
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "aiohttp/_http_parser.pyx", line 620, in aiohttp._http_parser.HttpParser.feed_eof
+aiohttp.http_exceptions.TransferEncodingError: 400, message:
+  Not enough data to satisfy transfer length header.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/vllm/benchmarks/lib/endpoint_request_func.py", line 257, in async_request_openai_completions
+    async for chunk_bytes in response.content.iter_any():
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/streams.py", line 46, in __anext__
+    rv = await self.read_func()
+         ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/streams.py", line 471, in readany
+    await self._wait("readany")
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/streams.py", line 365, in _wait
+    await waiter
+aiohttp.client_exceptions.ClientPayloadError: Response payload is not completed: <TransferEncodingError: 400, message='Not enough data to satisfy transfer length header.'>
+
+Error 2: Traceback (most recent call last):
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/client_proto.py", line 145, in connection_lost
+    uncompleted = self._parser.feed_eof()
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "aiohttp/_http_parser.pyx", line 620, in aiohttp._http_parser.HttpParser.feed_eof
+aiohttp.http_exceptions.TransferEncodingError: 400, message:
+  Not enough data to satisfy transfer length header.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/vllm/benchmarks/lib/endpoint_request_func.py", line 257, in async_request_openai_completions
+    async for chunk_bytes in response.content.iter_any():
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/streams.py", line 46, in __anext__
+    rv = await self.read_func()
+         ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/streams.py", line 471, in readany
+    await self._wait("readany")
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/streams.py", line 365, in _wait
+    await waiter
+aiohttp.client_exceptions.ClientPayloadError: Response payload is not completed: <TransferEncodingError: 400, message='Not enough data to satisfy transfer length header.'>
+
+Error 3: Traceback (most recent call last):
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/client_proto.py", line 145, in connection_lost
+    uncompleted = self._parser.feed_eof()
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+  File "aiohttp/_http_parser.pyx", line 620, in aiohttp._http_parser.HttpParser.feed_eof
+aiohttp.http_exceptions.TransferEncodingError: 400, message:
+  Not enough data to satisfy transfer length header.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/vllm/benchmarks/lib/endpoint_request_func.py", line 257, in async_request_openai_completions
+    async for chunk_bytes in response.content.iter_any():
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/streams.py", line 46, in __anext__
+    rv = await self.read_func()
+         ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/streams.py", line 471, in readany
+    await self._wait("readany")
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/streams.py", line 365, in _wait
+    await waiter
+aiohttp.client_exceptions.ClientPayloadError: Response payload is not completed: <TransferEncodingError: 400, message='Not enough data to satisfy transfer length header.'>
+
+Error 4: Traceback (most recent call last):
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1322, in _wrap_create_connection
+    sock = await aiohappyeyeballs.start_connection(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohappyeyeballs/impl.py", line 124, in start_connection
+    raise first_exception
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohappyeyeballs/impl.py", line 75, in start_connection
+    sock = await _connect_sock(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohappyeyeballs/impl.py", line 210, in _connect_sock
+    await loop.sock_connect(sock, address)
+  File "/home/gcpuser/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/selector_events.py", line 651, in sock_connect
+    return await fut
+           ^^^^^^^^^
+  File "/home/gcpuser/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/selector_events.py", line 691, in _sock_connect_cb
+    raise OSError(err, f'Connect call failed {address}')
+ConnectionRefusedError: [Errno 111] Connect call failed ('136.69.203.12', 8000)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/vllm/benchmarks/lib/endpoint_request_func.py", line 252, in async_request_openai_completions
+    async with session.post(url=api_url, json=payload, headers=headers) as response:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/client.py", line 1756, in __aenter__
+    self._resp: _RetType_co = await self._coro
+                              ^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/client.py", line 900, in _request
+    resp = await handler(req)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/client.py", line 854, in _connect_and_send_request
+    conn = await self._connector.connect(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 665, in connect
+    proto = await self._create_connection(req, traces, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1263, in _create_connection
+    _, proto = await self._create_direct_connection(req, traces, timeout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1641, in _create_direct_connection
+    raise last_exc
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1610, in _create_direct_connection
+    transp, proto = await self._wrap_create_connection(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1345, in _wrap_create_connection
+    raise client_error(req.connection_key, exc) from exc
+aiohttp.client_exceptions.ClientConnectorError: Cannot connect to host 136.69.203.12:8000 ssl:default [Connect call failed ('136.69.203.12', 8000)]
+
+Error 5: Traceback (most recent call last):
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1322, in _wrap_create_connection
+    sock = await aiohappyeyeballs.start_connection(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohappyeyeballs/impl.py", line 124, in start_connection
+    raise first_exception
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohappyeyeballs/impl.py", line 75, in start_connection
+    sock = await _connect_sock(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohappyeyeballs/impl.py", line 210, in _connect_sock
+    await loop.sock_connect(sock, address)
+  File "/home/gcpuser/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/selector_events.py", line 651, in sock_connect
+    return await fut
+           ^^^^^^^^^
+  File "/home/gcpuser/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/selector_events.py", line 691, in _sock_connect_cb
+    raise OSError(err, f'Connect call failed {address}')
+ConnectionRefusedError: [Errno 111] Connect call failed ('136.69.203.12', 8000)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/vllm/benchmarks/lib/endpoint_request_func.py", line 252, in async_request_openai_completions
+    async with session.post(url=api_url, json=payload, headers=headers) as response:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/client.py", line 1756, in __aenter__
+    self._resp: _RetType_co = await self._coro
+                              ^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/client.py", line 900, in _request
+    resp = await handler(req)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/client.py", line 854, in _connect_and_send_request
+    conn = await self._connector.connect(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 665, in connect
+    proto = await self._create_connection(req, traces, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1263, in _create_connection
+    _, proto = await self._create_direct_connection(req, traces, timeout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1641, in _create_direct_connection
+    raise last_exc
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1610, in _create_direct_connection
+    transp, proto = await self._wrap_create_connection(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1345, in _wrap_create_connection
+    raise client_error(req.connection_key, exc) from exc
+aiohttp.client_exceptions.ClientConnectorError: Cannot connect to host 136.69.203.12:8000 ssl:default [Connect call failed ('136.69.203.12', 8000)]
+
+Error 6: Traceback (most recent call last):
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1322, in _wrap_create_connection
+    sock = await aiohappyeyeballs.start_connection(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohappyeyeballs/impl.py", line 124, in start_connection
+    raise first_exception
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohappyeyeballs/impl.py", line 75, in start_connection
+    sock = await _connect_sock(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohappyeyeballs/impl.py", line 210, in _connect_sock
+    await loop.sock_connect(sock, address)
+  File "/home/gcpuser/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/selector_events.py", line 651, in sock_connect
+    return await fut
+           ^^^^^^^^^
+  File "/home/gcpuser/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/selector_events.py", line 691, in _sock_connect_cb
+    raise OSError(err, f'Connect call failed {address}')
+TimeoutError: [Errno 110] Connect call failed ('136.69.203.12', 8000)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/vllm/benchmarks/lib/endpoint_request_func.py", line 252, in async_request_openai_completions
+    async with session.post(url=api_url, json=payload, headers=headers) as response:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/client.py", line 1756, in __aenter__
+    self._resp: _RetType_co = await self._coro
+                              ^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/client.py", line 900, in _request
+    resp = await handler(req)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/client.py", line 854, in _connect_and_send_request
+    conn = await self._connector.connect(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 665, in connect
+    proto = await self._create_connection(req, traces, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1263, in _create_connection
+    _, proto = await self._create_direct_connection(req, traces, timeout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1641, in _create_direct_connection
+    raise last_exc
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1610, in _create_direct_connection
+    transp, proto = await self._wrap_create_connection(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1345, in _wrap_create_connection
+    raise client_error(req.connection_key, exc) from exc
+aiohttp.client_exceptions.ClientConnectorError: Cannot connect to host 136.69.203.12:8000 ssl:default [Connect call failed ('136.69.203.12', 8000)]
+
+Error 7: Traceback (most recent call last):
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1322, in _wrap_create_connection
+    sock = await aiohappyeyeballs.start_connection(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohappyeyeballs/impl.py", line 124, in start_connection
+    raise first_exception
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohappyeyeballs/impl.py", line 75, in start_connection
+    sock = await _connect_sock(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohappyeyeballs/impl.py", line 210, in _connect_sock
+    await loop.sock_connect(sock, address)
+  File "/home/gcpuser/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/selector_events.py", line 651, in sock_connect
+    return await fut
+           ^^^^^^^^^
+  File "/home/gcpuser/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/selector_events.py", line 691, in _sock_connect_cb
+    raise OSError(err, f'Connect call failed {address}')
+TimeoutError: [Errno 110] Connect call failed ('136.69.203.12', 8000)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/vllm/benchmarks/lib/endpoint_request_func.py", line 252, in async_request_openai_completions
+    async with session.post(url=api_url, json=payload, headers=headers) as response:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/client.py", line 1756, in __aenter__
+    self._resp: _RetType_co = await self._coro
+                              ^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/client.py", line 900, in _request
+    resp = await handler(req)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/client.py", line 854, in _connect_and_send_request
+    conn = await self._connector.connect(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 665, in connect
+    proto = await self._create_connection(req, traces, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1263, in _create_connection
+    _, proto = await self._create_direct_connection(req, traces, timeout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1641, in _create_direct_connection
+    raise last_exc
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1610, in _create_direct_connection
+    transp, proto = await self._wrap_create_connection(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1345, in _wrap_create_connection
+    raise client_error(req.connection_key, exc) from exc
+aiohttp.client_exceptions.ClientConnectorError: Cannot connect to host 136.69.203.12:8000 ssl:default [Connect call failed ('136.69.203.12', 8000)]
+
+Error 8: Traceback (most recent call last):
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1322, in _wrap_create_connection
+    sock = await aiohappyeyeballs.start_connection(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohappyeyeballs/impl.py", line 124, in start_connection
+    raise first_exception
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohappyeyeballs/impl.py", line 75, in start_connection
+    sock = await _connect_sock(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohappyeyeballs/impl.py", line 210, in _connect_sock
+    await loop.sock_connect(sock, address)
+  File "/home/gcpuser/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/selector_events.py", line 651, in sock_connect
+    return await fut
+           ^^^^^^^^^
+  File "/home/gcpuser/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/selector_events.py", line 691, in _sock_connect_cb
+    raise OSError(err, f'Connect call failed {address}')
+TimeoutError: [Errno 110] Connect call failed ('136.69.203.12', 8000)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/vllm/benchmarks/lib/endpoint_request_func.py", line 252, in async_request_openai_completions
+    async with session.post(url=api_url, json=payload, headers=headers) as response:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/client.py", line 1756, in __aenter__
+    self._resp: _RetType_co = await self._coro
+                              ^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/client.py", line 900, in _request
+    resp = await handler(req)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/client.py", line 854, in _connect_and_send_request
+    conn = await self._connector.connect(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 665, in connect
+    proto = await self._create_connection(req, traces, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1263, in _create_connection
+    _, proto = await self._create_direct_connection(req, traces, timeout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1641, in _create_direct_connection
+    raise last_exc
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1610, in _create_direct_connection
+    transp, proto = await self._wrap_create_connection(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1345, in _wrap_create_connection
+    raise client_error(req.connection_key, exc) from exc
+aiohttp.client_exceptions.ClientConnectorError: Cannot connect to host 136.69.203.12:8000 ssl:default [Connect call failed ('136.69.203.12', 8000)]
+
+Error 9: Traceback (most recent call last):
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1322, in _wrap_create_connection
+    sock = await aiohappyeyeballs.start_connection(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohappyeyeballs/impl.py", line 124, in start_connection
+    raise first_exception
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohappyeyeballs/impl.py", line 75, in start_connection
+    sock = await _connect_sock(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohappyeyeballs/impl.py", line 210, in _connect_sock
+    await loop.sock_connect(sock, address)
+  File "/home/gcpuser/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/selector_events.py", line 651, in sock_connect
+    return await fut
+           ^^^^^^^^^
+  File "/home/gcpuser/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/selector_events.py", line 691, in _sock_connect_cb
+    raise OSError(err, f'Connect call failed {address}')
+TimeoutError: [Errno 110] Connect call failed ('136.69.203.12', 8000)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/vllm/benchmarks/lib/endpoint_request_func.py", line 252, in async_request_openai_completions
+    async with session.post(url=api_url, json=payload, headers=headers) as response:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/client.py", line 1756, in __aenter__
+    self._resp: _RetType_co = await self._coro
+                              ^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/client.py", line 900, in _request
+    resp = await handler(req)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/client.py", line 854, in _connect_and_send_request
+    conn = await self._connector.connect(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 665, in connect
+    proto = await self._create_connection(req, traces, timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1263, in _create_connection
+    _, proto = await self._create_direct_connection(req, traces, timeout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1641, in _create_direct_connection
+    raise last_exc
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1610, in _create_direct_connection
+    transp, proto = await self._wrap_create_connection(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gcpuser/venv/lib/python3.12/site-packages/aiohttp/connector.py", line 1345, in _wrap_create_connection
+    raise client_error(req.connection_key, exc) from exc
+aiohttp.client_exceptions.ClientConnectorError: Cannot connect to host 136.69.203.12:8000 ssl:default [Connect call failed ('136.69.203.12', 8000)]
+
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     219       
+Failed requests:                         281       
+Request rate configured (RPS):           1.20      
+Benchmark duration (s):                  551.98    
+Total input tokens:                      448249    
+Total generated tokens:                  27799     
+Request throughput (req/s):              0.40      
+Request goodput (req/s):                 0.40      
+Output token throughput (tok/s):         50.36     
+Peak output token throughput (tok/s):    506.00    
+Peak concurrent requests:                19.00     
+Total token throughput (tok/s):          862.44    
+---------------Time to First Token----------------
+Mean TTFT (ms):                          419.73    
+Median TTFT (ms):                        329.88    
+P50 TTFT (ms):                           329.88    
+P90 TTFT (ms):                           703.28    
+P99 TTFT (ms):                           1224.00   
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          39.95     
+Median TPOT (ms):                        38.35     
+P50 TPOT (ms):                           38.35     
+P90 TPOT (ms):                           49.31     
+P99 TPOT (ms):                           62.08     
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           39.90     
+Median ITL (ms):                         28.65     
+P50 ITL (ms):                            28.65     
+P90 ITL (ms):                            31.53     
+P99 ITL (ms):                            277.88    
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          5444.86   
+Median E2EL (ms):                        5299.87   
+P50 E2EL (ms):                           5299.87   
+P90 E2EL (ms):                           6759.36   
+P99 E2EL (ms):                           8376.07   
+==================================================

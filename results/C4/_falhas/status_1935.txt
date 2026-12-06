@@ -1,0 +1,8 @@
+Services
+NAME  VERSION  UPTIME      STATUS  REPLICAS  ENDPOINT                    AUTOSCALING_POLICY  LOAD_BALANCING_POLICY  REQUESTED_RESOURCES  
+c4    1        1h 15m 29s  READY   1/2       http://18.189.189.33:30001  Fixed 2 replicas    round_robin            1x[L4:1]             
+
+Service Replicas
+SERVICE_NAME  ID  VERSION  ENDPOINT                    LAUNCHED     INFRA             RESOURCES                                                                     STATUS        
+c4            2   1        -                           29 secs ago  AWS (us-east-2)   1x(gpus=L4:1, cpus=4, mem=16, g6.xlarge, disk=100, ports=['8000'])            PROVISIONING  
+c4            4   1        http://136.86.147.139:8000  1 hr ago     GCP (us-west1-a)  1x[spot](gpus=L4:1, cpus=4, mem=16, g2-standard-4, disk=100, ports=['8000'])  READY         

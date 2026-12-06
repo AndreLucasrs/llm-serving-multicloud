@@ -1,0 +1,11 @@
+scenario,rep,capacity_req_s,method
+C0L,rep1,0.0,grade
+C0L,rep2,0.0,grade
+C0L,rep3,0.0,grade
+C0L,rep4,0.0,grade
+C0L,rep5,0.0,grade
+C1L,rep1,1.8,grade
+C1L,rep2,1.8,grade
+C1L,rep3,1.8,grade
+C1L,rep4,1.8,grade
+C1L,rep5,1.8,grade

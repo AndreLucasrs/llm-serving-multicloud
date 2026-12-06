@@ -1,0 +1,11 @@
+# Config do SkyPilot para este projeto (lida quando o sky roda a partir desta pasta).
+# A conta AWS é da "nova experiência da AWS": só us-east-2 é permitida (SCP nega as outras).
+allowed_clouds: [aws, gcp]
+serve:
+  controller:
+    resources:
+      infra: aws/us-east-2   # controlador do SkyServe (C4) na única região AWS permitida
+jobs:
+  controller:
+    resources:
+      infra: aws/us-east-2
