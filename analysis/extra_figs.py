@@ -74,7 +74,6 @@ def fig_gpu(results: Path, out: Path, scenario: str = "C1b", rep: str = "rep1") 
         ax.axvspan(a, b, color=GRID, alpha=0.55, linewidth=0)
         ax.text((a + b) / 2, 118, f"{run.level}\n{br(RATE[run.level])}/s", ha="center", va="center", fontsize=6, color=INK)
         ax.text((a + b) / 2, 4, f"{RATE[run.level] / capm:.0%}".replace("%", " %"), ha="center", va="bottom", fontsize=6, color=INK_2)
-    ax.text(-3, 14, "carga ÷ capacidade:", ha="left", va="bottom", fontsize=5.5, color=INK_2)
     mem = []
     for csv, estilo, nome in [(f"gpu_r-a.csv", "-", "réplica 1"), (f"gpu_r-b.csv", "--", "réplica 2")]:
         g = pd.read_csv(results / scenario / csv)
@@ -89,7 +88,7 @@ def fig_gpu(results: Path, out: Path, scenario: str = "C1b", rep: str = "rep1") 
     ax.set_ylabel("Uso da GPU, nvidia-smi (%)")
     ax.set_xlabel(f"Tempo (s) — {scenario}, {rep} (capacidade: {br(capm, 1)} pedidos/s)")
     ax.legend(frameon=False, fontsize=6, loc="upper left", bbox_to_anchor=(0.0, -0.2), ncol=2, handlelength=2)
-    ax.text(1.0, -0.36, f"memória: {br(np.mean(mem))} GiB fixos (o vLLM reserva no início)", transform=ax.transAxes,
+    ax.text(1.0, -0.36, f"% no rodapé = carga ÷ capacidade · memória: {br(np.mean(mem))} GiB fixos (o vLLM reserva no início)", transform=ax.transAxes,
             ha="right", va="top", fontsize=5.5, color=INK_2)
     ax.grid(axis="x", visible=False)
     _save(fig, out, "gpu_uso")
